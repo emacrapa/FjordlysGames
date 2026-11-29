@@ -189,7 +189,7 @@
       wb.x = Math.max(0, Math.floor(wordX - 0.12 * ww)); wb.y = Math.max(0, Math.floor(wordBase - 165 * sc));
       wb.w = Math.min(W - wb.x, Math.ceil(ww * 1.24)); wb.h = Math.min(H - wb.y, Math.ceil(220 * sc));
       [wordC, wordCtx] = mk(wb.w, wb.h); [glowA, glowACtx] = mk(Math.ceil(wb.w / 2), Math.ceil(wb.h / 2)); [glowB, glowBCtx] = mk(Math.ceil(wb.w / 4), Math.ceil(wb.h / 4)); [glowC, glowCtx] = mk(Math.ceil(wb.w / 8), Math.ceil(wb.h / 8));
-      [curC, curCtx] = mk(Math.ceil(wb.w / 4), Math.ceil(wb.h / 4)); [hlfC, hlfCtx] = mk(Math.ceil(wb.w / 2), Math.ceil(wb.h / 2));
+      [curC, curCtx] = mk(Math.ceil(wb.w / 3), Math.ceil(wb.h / 3)); [hlfC, hlfCtx] = mk(Math.ceil(wb.w / 1.5), Math.ceil(wb.h / 1.5));
       const gsc = (ww * 0.3) / FJ.games.width; games = { gs: gsc, x: wordX + (ww - FJ.games.width * gsc) / 2, y: layout === 'splash' ? yH + H * 0.125 : yH + H * 0.115 };
       if (offline) { const [vc, vx] = mk(W, H); const vg = vx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, Math.hypot(W, H) * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)'); vx.fillStyle = vg; vx.fillRect(0, 0, W, H); vig = vc; } else vig = null;
       if (fgx) {                                                    // crisp overlay: the word and GAMES at native resolution
@@ -211,10 +211,9 @@ uniform vec2 uR; uniform float uT, uAmp, uMx, uMy; uniform sampler2D uLut;
 vec4 cur(float x, float y, float y0, float a, float w1, float w2, float L, float v, float ph, float row, float pb) {
   float yc = y0 + a * sin(x * w1 + uT * 0.21 + ph) * 0.5 + a * 0.35 * sin(x * w2 - uT * 0.33 + ph * 2.0);
   float invL = 1.0 / (L * (0.8 + 0.3 * sin(x * 7.0 + uT * 0.25 + ph)));
-  float ray = 0.3 + 0.7 * (0.55 + 0.45 * (0.5 + 0.5 * sin(x * 95.0 + 2.4 * sin(x * 6.5 + uT * 0.35 + ph) + uT * 0.45)));
+  float ray = (0.25 + 0.75 * (0.3 + 0.7 * (0.5 + 0.5 * sin(x * 95.0 + 2.4 * sin(x * 6.5 + uT * 0.35 + ph) + uT * 0.45)))) * (0.88 + 0.12 * sin(x * 310.0 + 3.0 * sin(x * 21.0 + uT * 0.2 + ph)));
   float vv = 0.0, s = 0.0;
-  if (y <= yc) { s = (yc - y) * invL; if (s < 1.0) { float q = 1.0 - s; vv = q * sqrt(q) * ray * (0.45 + 0.55 * min(1.0, s * 12.0)); } }
-  else { float q = (y - yc) * 14.0; if (q < 5.0) vv = exp(-q * 1.1) * 0.45; }
+  if (y <= yc) { s = (yc - y) * invL; if (s < 1.0) { float q = 1.0 - s; vv = 1.45 * q * sqrt(q) * ray * (1.0 - exp(-s * 8.0)); } }
   if (vv > 0.004) { vv *= v * uAmp * pb; vec3 c = texture2D(uLut, vec2((min(1.0, s * 1.05) * 255.0 + 0.5) / 256.0, (row + 0.5) / 2.0)).rgb; return vec4(c * vv, vv); }
   return vec4(0.0);
 }
@@ -273,7 +272,7 @@ void main() {
           const c = CURT[k];
           cYc[k][i] = c.y0 + c.a * Math.sin(x * c.w1 + t * 0.21 + c.ph) * 0.5 + c.a * 0.35 * Math.sin(x * c.w2 - t * 0.33 + c.ph * 2);
           cInvL[k][i] = 1 / (c.L * (0.8 + 0.3 * Math.sin(x * 7 + t * 0.25 + c.ph)));
-          cRay[k][i] = 0.3 + 0.7 * (0.55 + 0.45 * (0.5 + 0.5 * Math.sin(x * 95 + 2.4 * Math.sin(x * 6.5 + t * 0.35 + c.ph) + t * 0.45)));
+          cRay[k][i] = 0.25 + 0.75 * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(x * 95 + 2.4 * Math.sin(x * 6.5 + t * 0.35 + c.ph) + t * 0.45)));
         }
       }
       for (let j = 0; j < AH; j++) {
@@ -282,7 +281,7 @@ void main() {
           let r = 0, g = 0, b = 0, a = 0; const pb = 1 + 0.5 * cBoost[i] * rowE;
           for (let k = 0; k < 3; k++) {
             const yc = cYc[k][i]; let v = 0, s = 0;
-            if (y <= yc) { s = (yc - y) * cInvL[k][i]; if (s < 1) { const q = 1 - s; v = q * Math.sqrt(q) * cRay[k][i] * (0.45 + 0.55 * (s * 12 > 1 ? 1 : s * 12)); } } else { const q = (y - yc) * 14; if (q < 5) v = Math.exp(-q * 1.1) * 0.45; }
+            if (y <= yc) { s = (yc - y) * cInvL[k][i]; if (s < 1) { const q = 1 - s; v = 1.45 * q * Math.sqrt(q) * cRay[k][i] * (1 - Math.exp(-s * 8)); } }
             if (v > 0.004) { v *= CURT[k].v * amp * pb; const L = CURT[k].G, li = ((s * 1.05 > 1 ? 1 : s * 1.05) * 255 | 0) * 3; r += L[li] * v; g += L[li + 1] * v; b += L[li + 2] * v; a += v; }
           }
           const o = (j * AW + i) * 4, m = a > 0 ? 1 / (a > 1 ? a : 1) : 0, al = a * 0.7;
@@ -342,9 +341,9 @@ void main() {
       }
       if (any <= 0) return;
       const ox = wordX - wb.x, oy = wordBase - 100 * sc - wb.y, grad = (c) => { const gr = c.createLinearGradient(0, 46, 0, -56); gr.addColorStop(0, '#9dffd8'); gr.addColorStop(0.45, '#46e0b8'); gr.addColorStop(0.8, '#8d7bff'); gr.addColorStop(1, 'rgba(141,123,255,0)'); return gr; };
-      const b = curCtx, k4 = 0.25; b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, curC.width, curC.height); b.setTransform(sc * k4, 0, 0, sc * k4, ox * k4, oy * k4);
+      const b = curCtx, k4 = curC.width / wb.w; b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, curC.width, curC.height); b.setTransform(sc * k4, 0, 0, sc * k4, ox * k4, oy * k4);
       b.globalAlpha = 0.85; b.fillStyle = grad(b); b.beginPath(); tp.forEach(([x, y], i) => (i ? b.lineTo(x, y) : b.moveTo(x, y))); for (let i = bot.length - 1; i >= 0; i--) b.lineTo(bot[i][0], bot[i][1]); b.closePath(); b.fill(); b.globalAlpha = 1;
-      const h = hlfCtx, k2 = 0.5; h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, hlfC.width, hlfC.height); h.imageSmoothingEnabled = true; h.drawImage(curC, 0, 0, hlfC.width, hlfC.height);
+      const h = hlfCtx, k2 = hlfC.width / wb.w; h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, hlfC.width, hlfC.height); h.imageSmoothingEnabled = true; h.drawImage(curC, 0, 0, hlfC.width, hlfC.height);
       h.setTransform(sc * k2, 0, 0, sc * k2, ox * k2, oy * k2); h.strokeStyle = '#c4ffe9'; h.lineWidth = 3; h.lineJoin = 'round'; h.lineCap = 'round';
       if (!live) { h.globalAlpha = 0.7; h.beginPath(); bot.forEach(([x, y], i) => (i ? h.lineTo(x, y) : h.moveTo(x, y))); h.stroke(); }
       else for (let i = 1; i < bot.length; i++) { h.globalAlpha = 0.7 * Math.min(rv[i], rv[i - 1]); if (h.globalAlpha > 0.01) { h.beginPath(); h.moveTo(bot[i - 1][0], bot[i - 1][1]); h.lineTo(bot[i][0], bot[i][1]); h.stroke(); } }

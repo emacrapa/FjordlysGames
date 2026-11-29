@@ -56,7 +56,7 @@ const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isInters
 $$('.reveal').forEach((el) => io.observe(el));
 
 /* ── hero: the boot animation, over a different Norwegian fjord each visit ──
-   Performance: the picture renders at a reduced resolution (capped at ~1600 px wide, lower on weak devices) and is stretched by the browser; the logo
+   Performance: the picture renders at a reduced resolution (capped at ~1920 px wide, a bit lower on touch devices) and is stretched by the browser; the logo
    letters live on a second, crisp canvas. If frames still come slowly the page lowers the resolution further by itself, and it stops drawing whenever
    the hero is off screen or the tab is hidden. */
 (() => {
@@ -66,11 +66,11 @@ $$('.reveal').forEach((el) => io.observe(el));
   try { const prev = +sessionStorage.getItem('fjord'); if (ix === prev) ix = (ix + 1) % FjordlysArt.FJORD_COUNT; sessionStorage.setItem('fjord', ix); } catch { /* storage blocked: fine */ }
   const art = FjordlysArt.create(cv, { layout: 'hero', fjord: ix, fg });
   $('#fjord-name').textContent = art.fjordName + ', Norway';
-  const weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 4 || matchMedia('(pointer: coarse)').matches;
-  let quality = weak ? 0.7 : 1, cw = 0, ch = 0;
+  const touch = matchMedia('(pointer: coarse)').matches;                                       // phones and tablets start a little lower; desktops at full quality
+  let quality = touch ? 0.85 : 1, cw = 0, ch = 0;
   const fit = () => {
     cw = hero.clientWidth; ch = hero.clientHeight;
-    const k = Math.min(quality, 1600 / cw);                       // never render wider than ~1600 px
+    const k = Math.min(quality * Math.min(devicePixelRatio || 1, 1.5), 1920 / cw);   // up to 1.5x on dense screens, never wider than ~1920 px
     art.resize(cw * k, ch * k, { css: { w: cw, h: ch }, dpr: devicePixelRatio || 1 });
   };
   fit(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) art.render(20, {}); }, 200); });
@@ -86,9 +86,10 @@ $$('.reveal').forEach((el) => io.observe(el));
     requestAnimationFrame(frame);
     if (!running || document.hidden) return;
     const dt = now - last; if (dt < 31) return;
-    if (last && dt > 55) slow++; else if (slow > 0 && dt < 40) slow--;                       // slow frames pile up → lower the resolution (at most three times)
+    const T0 = (now - t0) / 1000;
+    if (T0 > 3 && last && dt > 70) slow++; else if (slow > 0 && dt < 45) slow--;               // only judged after start-up: a long run of really slow frames lowers the resolution a little (twice at most)
     last = now;
-    if (slow > 12 && lowered < 3 && now - cool > 2500) { slow = 0; lowered++; quality *= 0.78; cool = now; fit(); }
+    if (slow > 25 && lowered < 2 && now - cool > 4000) { slow = 0; lowered++; quality = Math.max(0.7, quality * 0.85); cool = now; fit(); }
     mx += (clamp01(px) - mx) * 0.2; my += (clamp01(py) - my) * 0.2;                         // smoothed pointer, both axes for the aurora
     const T = (now - t0) / 1000, k = art.size[1] / 1080;
     art.render(T + 20, { intro: T < 5.4 ? T : null, boats: T > 6, fast: true, mx, my, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });   // the mountains only drift sideways
