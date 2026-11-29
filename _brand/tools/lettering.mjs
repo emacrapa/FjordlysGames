@@ -90,7 +90,7 @@ export function windowBody(cx, cy, r, p = 'w', { detail = 1 } = {}) {
   const body = 'M' + pts.map((x) => x + ' ' + (bY(x) - hY(x)).toFixed(3)).join('L') + 'L' + [...pts].reverse().map((x) => x + ' ' + bY(x).toFixed(3)).join('L') + 'Z';
   let stripes = ''; for (let x = -0.98; x < 1; x += 0.045) stripes += `<rect x="${x.toFixed(3)}" y="${(bY(x) - hY(x)).toFixed(3)}" width=".014" height="${hY(x).toFixed(3)}" fill="url(#${p}au)" opacity="${(0.2 + 0.4 * Math.abs(Math.sin(x * 23))).toFixed(2)}"/>`;
   const stars = detail ? [[-.62, -.72], [.55, -.74], [.78, -.35], [-.3, -.42], [-.85, -.3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".022" fill="#eaf3ff" opacity=".8"/>`).join('') : '';
-  const star = `<g filter="url(#${p}b)"><path d="${sparkD({ cx: 0.1, cy: -0.55, r: 0.2 })}" fill="#fff" opacity=".9"/></g><path d="${sparkD({ cx: 0.1, cy: -0.55, r: detail ? 0.2 : 0.26 })}" fill="#fff"/>`;
+  const star = `<g filter="url(#${p}b)"><path d="${sparkD({ cx: 0, cy: -0.55, r: 0.2 })}" fill="#fff" opacity=".9"/></g><path d="${sparkD({ cx: 0, cy: -0.55, r: detail ? 0.2 : 0.26 })}" fill="#fff"/>`;
   return `<g transform="translate(${cx} ${cy}) scale(${r})"><g clip-path="url(#${p}c)">
 <rect x="-1" y="-1" width="2" height="2" fill="url(#${p}sk)"/>${stars}
 <g filter="url(#${p}b2)"><path d="${body}" fill="url(#${p}au)" opacity=".9"/></g><g filter="url(#${p}b)">${stripes}</g>

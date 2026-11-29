@@ -27,7 +27,7 @@ p{text-wrap:pretty}
 
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(18px,4vw,48px);transition:background .4s,box-shadow .4s}
-.nav.solid{background:rgba(5,9,20,.82);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.nav.solid{background:rgba(5,9,20,.94);box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand img{height:34px;width:auto}
 .brand-sub{font:600 .72rem var(--f-ui);letter-spacing:.34em;text-transform:uppercase;color:var(--mist);padding-top:6px}
@@ -39,9 +39,11 @@ p{text-wrap:pretty}
 .hero{position:relative;height:max(100svh,640px);overflow:hidden;background:#04070f}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--night));pointer-events:none}
 #scene{position:absolute;inset:0;width:100%;height:100%}
-.fjord-name{position:absolute;left:clamp(18px,4vw,48px);bottom:22px;z-index:2;font:600 .68rem var(--f-ui);letter-spacing:.26em;text-transform:uppercase;color:rgba(190,215,235,.62);opacity:0;animation:rise 1.2s var(--ease) 4.6s forwards}
+#scene-fg{position:absolute;pointer-events:none}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 50%,transparent 52%,rgba(0,0,0,.5) 100%)}
+.fjord-name{z-index:3;position:absolute;left:clamp(18px,4vw,48px);bottom:22px;z-index:2;font:600 .68rem var(--f-ui);letter-spacing:.26em;text-transform:uppercase;color:rgba(190,215,235,.62);opacity:0;animation:rise 1.2s var(--ease) 4.6s forwards}
 .fjord-name::before{content:"";display:inline-block;width:22px;height:1px;background:currentColor;vertical-align:middle;margin-right:12px}
-.scroll{position:absolute;left:50%;bottom:16px;z-index:2;width:22px;height:34px;margin-left:-11px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;opacity:0;animation:rise 1s var(--ease) 4.2s forwards}
+.scroll{z-index:3;position:absolute;left:50%;bottom:16px;z-index:2;width:22px;height:34px;margin-left:-11px;border:1.5px solid rgba(255,255,255,.28);border-radius:12px;opacity:0;animation:rise 1s var(--ease) 4.2s forwards}
 .scroll span{position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--snow);animation:wheel 2.2s ease-in-out infinite}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
@@ -95,17 +97,6 @@ h3{font-size:1.5rem}
 .btn[disabled]{opacity:.6;cursor:wait}
 .btn.primary{background:linear-gradient(110deg,#58F2B2,#6fd8e0 55%,#8f86ff);border-color:transparent;color:#03160f;box-shadow:0 10px 30px -12px rgba(88,242,178,.6)}
 .btn.primary:hover{box-shadow:0 14px 34px -10px rgba(110,200,255,.7)}
-
-/* sail */
-.sail-head{max-width:34em;margin-bottom:36px}
-.sail-head h2{font-size:clamp(2.2rem,5vw,3.6rem);margin-bottom:14px}
-.sail-stage{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(70,120,255,.35);line-height:0;background:#04070f}
-#sail-canvas{width:100%;height:clamp(300px,44vw,520px);display:block;touch-action:pan-y;cursor:none;outline-offset:-4px}
-.sail-hint{position:absolute;left:0;right:0;top:20px;text-align:center;font:600 .72rem var(--f-ui);letter-spacing:.3em;text-transform:uppercase;color:rgba(200,225,240,.7);line-height:1;transition:opacity .8s;pointer-events:none}
-.sail-hint.gone{opacity:0}
-.sail-name{position:absolute;left:20px;bottom:16px;font:600 .68rem var(--f-ui);letter-spacing:.26em;text-transform:uppercase;color:rgba(190,215,235,.7);line-height:1;pointer-events:none;opacity:0}
-.sail-name.show{animation:name 5s ease forwards}
-@keyframes name{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:.25}}
 
 /* contact */
 .mailrow{margin:30px 0 4px}
@@ -168,6 +159,11 @@ h3{font-size:1.5rem}
   .foot{grid-template-columns:1fr}.foot-links{justify-content:flex-start}
   .facts{grid-template-columns:7rem 1fr}
   .fjord-name{bottom:62px}
+}
+@media (max-width:560px){
+  .brand-sub{display:none}
+  .brand img{height:30px}
+  .nav nav{gap:14px;font-size:.7rem;letter-spacing:.12em}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}

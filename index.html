@@ -36,7 +36,6 @@
   <nav aria-label="Main">
     <a href="#studio">Studio</a>
     <a href="#games">Games</a>
-    <a href="#sail">Sail</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -45,6 +44,7 @@
 <section class="hero" id="top">
   <h1 class="sr">Fjordlys Games</h1>
   <canvas id="scene" role="img" aria-label="Fjordlys Games logo over an aurora and a Norwegian fjord"></canvas>
+  <canvas id="scene-fg" aria-hidden="true"></canvas>
   <p class="fjord-name" id="fjord-name" aria-live="off"></p>
   <a class="scroll" href="#studio" aria-label="Scroll down"><span></span></a>
 </section>
@@ -94,22 +94,7 @@
   </div>
 </section>
 
-<section class="section" id="sail">
-  <div class="wrap">
-    <p class="label reveal">Sail</p>
-    <div class="sail-head reveal">
-      <h2>Follow the light</h2>
-      <p class="muted">Move the light and the boat goes where it points. The fjords are made up as you sail. Nothing to win.</p>
-    </div>
-    <div class="sail-stage reveal">
-      <canvas id="sail-canvas" tabindex="0" aria-label="A longship sailing along procedurally generated fjords, following a light you move with the pointer or the arrow keys"></canvas>
-      <p class="sail-hint" id="sail-hint">Move the light</p>
-      <p class="sail-name" id="sail-name"></p>
-    </div>
-  </div>
-</section>
-
-<section class="section alt" id="contact">
+<section class="section" id="contact">
   <div class="wrap narrow center reveal">
     <p class="label">Contact</p>
     <h2>Say hello</h2>
@@ -128,7 +113,7 @@
       <p>Fjordlys Games<br><span>Independent game studio</span></p>
     </div>
     <nav class="foot-links" aria-label="Footer">
-      <a href="#studio">Studio</a><a href="#games">Games</a><a href="#sail">Sail</a><a href="#contact">Contact</a><a href="press.html">Press kit</a><a href="privacy.html">Privacy &amp; cookies</a>
+      <a href="#studio">Studio</a><a href="#games">Games</a><a href="#contact">Contact</a><a href="press.html">Press kit</a><a href="privacy.html">Privacy &amp; cookies</a>
     </nav>
     <p class="foot-note">&copy; <span id="year">2026</span> Fjordlys Games. No cookies, no tracking banners.<span id="legal"></span></p>
   </div>

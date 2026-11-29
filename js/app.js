@@ -1,6 +1,5 @@
 /* Fjordlys Games — site behaviour. Settings live in config.js. */
 import { CONFIG } from './config.js';
-import { initSail } from './sail.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -56,32 +55,44 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.12 });
 $$('.reveal').forEach((el) => io.observe(el));
 
-/* ── hero: the boot animation, over a different Norwegian fjord each visit ── */
+/* ── hero: the boot animation, over a different Norwegian fjord each visit ──
+   Performance: the picture renders at a reduced resolution (capped at ~1280 px wide, lower on weak devices) and is stretched by the browser; the logo
+   letters live on a second, crisp canvas. If frames still come slowly the page lowers the resolution further by itself, and it stops drawing whenever
+   the hero is off screen or the tab is hidden. */
 (() => {
-  const hero = $('.hero'), cv = $('#scene');
+  const hero = $('.hero'), cv = $('#scene'), fg = $('#scene-fg');
   if (!window.FjordlysArt) return;
   let ix = Math.floor(Math.random() * FjordlysArt.FJORD_COUNT);
-  try { const last = +sessionStorage.getItem('fjord'); if (ix === last) ix = (ix + 1) % FjordlysArt.FJORD_COUNT; sessionStorage.setItem('fjord', ix); } catch { /* storage blocked: fine */ }
-  const art = FjordlysArt.create(cv, { layout: 'hero', fjord: ix });
+  try { const prev = +sessionStorage.getItem('fjord'); if (ix === prev) ix = (ix + 1) % FjordlysArt.FJORD_COUNT; sessionStorage.setItem('fjord', ix); } catch { /* storage blocked: fine */ }
+  const art = FjordlysArt.create(cv, { layout: 'hero', fjord: ix, fg });
   $('#fjord-name').textContent = art.fjordName + ', Norway';
-  let mx = 0.5, my = 0.5, running = true, last = 0; const t0 = performance.now();
-  const fit = () => { const k = Math.min(devicePixelRatio || 1, 1.25); art.resize(hero.clientWidth * k, hero.clientHeight * k); };
-  fit(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) art.render(20, {}); }, 150); });
+  const weak = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 4 || matchMedia('(pointer: coarse)').matches;
+  let quality = weak ? 0.7 : 1, cw = 0, ch = 0;
+  const fit = () => {
+    cw = hero.clientWidth; ch = hero.clientHeight;
+    const k = Math.min(quality, 1280 / cw);                       // never render wider than ~1280 px
+    art.resize(cw * k, ch * k, { css: { w: cw, h: ch }, dpr: devicePixelRatio || 1 });
+  };
+  fit(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) art.render(20, {}); }, 200); });
   if (reduce) { art.render(20, {}); return; }
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    mx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));            // aurora follows the pointer on both axes…
-    my = Math.min(1, Math.max(0, (e.clientY - r.top) / (r.height * 0.78)));   // (the sky ends at the waterline)
-  }, { passive: true });
-  new IntersectionObserver(([en]) => { running = en.isIntersecting; }, { threshold: 0 }).observe(hero);
+  let px = 0.5, py = 0.5, mx = 0.5, my = 0.5, running = true, last = 0, rect = hero.getBoundingClientRect(), slow = 0, cool = 0;
+  const t0 = performance.now(); let lowered = 0;
+  const upd = () => { rect = hero.getBoundingClientRect(); };
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+  hero.addEventListener('pointermove', (e) => { px = (e.clientX - rect.left) / rect.width; py = (e.clientY - rect.top) / (rect.height * 0.78); }, { passive: true });
+  new IntersectionObserver(([en]) => { running = en.isIntersecting; last = 0; }, { threshold: 0 }).observe(hero);
+  document.addEventListener('visibilitychange', () => { last = 0; });
   const frame = (now) => {
     requestAnimationFrame(frame);
-    if (!running || now - last < 33) return; last = now;
+    if (!running || document.hidden) return;
+    const dt = now - last; if (dt < 31) return;
+    if (last && dt > 55) slow++; else if (slow > 0 && dt < 40) slow--;                       // slow frames pile up → lower the resolution (at most three times)
+    last = now;
+    if (slow > 12 && lowered < 3 && now - cool > 2500) { slow = 0; lowered++; quality *= 0.78; cool = now; fit(); }
+    mx += (clamp01(px) - mx) * 0.2; my += (clamp01(py) - my) * 0.2;                         // smoothed pointer, both axes for the aurora
     const T = (now - t0) / 1000, k = art.size[1] / 1080;
-    art.render(T + 20, { intro: T < 5.4 ? T : null, boats: T > 6, mx, my, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });   // …the mountains only drift sideways
+    art.render(T + 20, { intro: T < 5.4 ? T : null, boats: T > 6, fast: true, mx, my, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });   // the mountains only drift sideways
   };
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   requestAnimationFrame(frame);
 })();
-
-/* ── the boat that follows your light ── */
-initSail({ canvas: $('#sail-canvas'), nameEl: $('#sail-name'), hintEl: $('#sail-hint') });
