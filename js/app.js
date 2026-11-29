@@ -71,13 +71,13 @@ $$('.reveal').forEach((el) => io.observe(el));
   const fit = () => { const k = Math.min(devicePixelRatio || 1, 1.25); art.resize(hero.clientWidth * k, hero.clientHeight * k); };
   fit(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) art.render(20, {}); }, 150); });
   if (reduce) { art.render(20, {}); return; }
-  hero.addEventListener('pointermove', (e) => { mx = (e.clientX - hero.getBoundingClientRect().left) / hero.clientWidth; }, { passive: true });
+  hero.addEventListener('pointermove', (e) => { mx = Math.min(1, Math.max(0, (e.clientX - hero.getBoundingClientRect().left) / hero.clientWidth)); }, { passive: true });
   new IntersectionObserver(([en]) => { running = en.isIntersecting; }, { threshold: 0 }).observe(hero);
   const frame = (now) => {
     requestAnimationFrame(frame);
     if (!running || now - last < 33) return; last = now;
     const T = (now - t0) / 1000, k = art.size[1] / 1080;
-    art.render(T + 20, { intro: T < 5.4 ? T : null, mx, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });
+    art.render(T + 20, { intro: T < 5.4 ? T : null, boats: T > 6, mx, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });
   };
   requestAnimationFrame(frame);
 })();

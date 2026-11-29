@@ -55,3 +55,7 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+# local tooling
+.claude/
+_brand/tools/.tmp/
+_brand/splash/_frames/

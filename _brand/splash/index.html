@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Fjordlys boot splash</title>
+<style>html,body{margin:0;background:#000;height:100%;overflow:hidden}canvas{width:100vw;height:100vh;object-fit:contain;display:block}</style>
+<canvas id="c"></canvas>
+<script src="../../js/lettering.js"></script>
+<script src="../../js/art.js"></script>
+<script>
+/* Boot splash, 6 s. ?t=3.2 freezes a moment; ?w=1920&h=1080 sets the size. window.renderAt(sec) is used by tools/record-splash.mjs */
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1920, H = +q.get('h') || 1080, D = FjordlysArt.DURATION;
+const cv = document.getElementById('c'), art = FjordlysArt.create(cv, { layout: 'splash' }); art.resize(W, H);
+const fadeAt = (s) => s > D - 0.9 ? Math.max(0, (D - s) / 0.9) : (s < 0.6 ? s / 0.6 : 1);
+window.renderAt = (s) => art.render(s + 20, { intro: s, fade: fadeAt(s) });   // +20 so the ambient motion never starts at zero
+window.DURATION = D;
+if (q.has('hero')) art.render(+q.get('hero'), { intro: null, boats: true });   // ambient hero frame, with boats
+else if (q.has('t')) renderAt(+q.get('t'));
+else { const t0 = performance.now(); (function loop(){ renderAt(((performance.now() - t0) / 1000) % (D + 0.8)); requestAnimationFrame(loop); })(); }
+</script></html>

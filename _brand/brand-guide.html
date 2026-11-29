@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fjordlys Games — Brand Guidelines v3.0</title>
+<style>
+@font-face{font-family:"Chakra Petch";src:url(fonts/ChakraPetch-Medium.ttf);font-weight:500}
+@font-face{font-family:"Chakra Petch";src:url(fonts/ChakraPetch-SemiBold.ttf);font-weight:600}
+:root{--night:#050914;--panel:rgba(255,255,255,.035);--line:rgba(150,190,230,.16);--green:#58F2B2;--violet:#8B6CFF;--pink:#FF5C93;--amber:#FFB454;--snow:#F4F7FA;--mist:#A9B8CC}
+*{box-sizing:border-box;margin:0}
+body{background:var(--night);color:var(--snow);font:400 17px/1.7 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.wrap{width:min(1080px,100% - 48px);margin:0 auto}
+header.cover{min-height:min(88vh,720px);display:grid;place-items:center;text-align:center;padding:60px 24px;background:url(../assets/og-image.png) center/cover,var(--night);position:relative}
+header.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 55% at 50% 50%,rgba(5,9,20,.55),rgba(5,9,20,.1))}
+.cover div{position:relative}.cover p{color:var(--mist);letter-spacing:.3em;text-transform:uppercase;font:600 .75rem "Chakra Petch";margin-top:12px;text-shadow:0 0 12px #000}
+.cover h1{font-size:clamp(2.2rem,6vw,3.6rem);text-shadow:0 0 30px #000}
+section{padding:88px 0;border-top:1px solid var(--line)}
+.n{font:600 .74rem "Chakra Petch";letter-spacing:.3em;color:var(--green);text-transform:uppercase;margin-bottom:14px}
+h2{font-size:clamp(2rem,4vw,2.8rem);margin-bottom:22px}
+h3{font-size:1.35rem;margin:34px 0 10px}
+p{color:#c4d0e0;max-width:720px;margin-bottom:1em}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.panel{border-radius:18px;padding:34px;display:grid;place-items:center;min-height:200px;border:1px solid var(--line)}
+.panel.light{background:var(--snow)}.panel.dark{background:#070e1c}
+.panel img{max-width:100%}
+.cap{font-size:.88rem;color:var(--mist);margin-top:10px}
+.sw{border-radius:16px;overflow:hidden;border:1px solid var(--line)}.sw i{display:block;height:100px}
+.sw div{padding:12px 14px;background:rgba(255,255,255,.03);font-size:.88rem;line-height:1.45}.sw b{display:block;font-size:1rem;color:var(--snow)}
+code{font-family:"Cascadia Mono",Consolas,monospace;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:6px;font-size:.84em;color:var(--mist)}
+.do,.dont{border-radius:14px;padding:20px 22px;border:1px solid var(--line);font-size:.95rem}
+.do{border-color:rgba(88,242,178,.4);background:rgba(88,242,178,.05)}.dont{border-color:rgba(255,92,147,.4);background:rgba(255,92,147,.05)}
+.do h4,.dont h4{font:600 .74rem "Chakra Petch";letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}.do h4{color:var(--green)}.dont h4{color:var(--pink)}
+ul{padding-left:1.2em;color:#c4d0e0}li{margin:.3em 0}
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}.tbl td,.tbl th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;color:#c4d0e0}.tbl th{color:var(--mist);font:600 .72rem "Chakra Petch";letter-spacing:.14em;text-transform:uppercase}
+.ramp{display:flex;border-radius:12px;overflow:hidden;margin:14px 0}.ramp i{flex:1;height:50px}
+video{width:100%;border-radius:16px;border:1px solid var(--line)}
+@media(max-width:800px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header class="cover"><div>
+  <h1>Brand Guidelines</h1>
+  <p>Fjordlys Games · v3.0</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="n">01 · Il nome</div>
+  <h2>Fjord + lys</h2>
+  <p><b>fjord</b>: braccio di mare lungo e stretto tra pareti ripide. <b>lys</b>: "luce" in norvegese. Fjordlys è la luce sopra un fiordo: l'acqua ferma, le pareti scure, l'aurora che si specchia.</p>
+  <p>Il logo deve sempre raccontare queste due cose insieme: <b>il fiordo</b> e <b>la luce dell'aurora</b>. Non è mai solo testo.</p>
+  <h3>Come lo fa il logo</h3>
+  <ul>
+    <li><b>Una tenda d'aurora dietro il nome</b>: raggi verticali morbidi, dal verde al viola, appesi a un bordo ondulato, come l'aurora vera.</li><li><b>La o è una finestra sul fiordo</b>: dentro ci sono il cielo con l'aurora, due pareti ripide che formano la valle, l'acqua che riflette tutto, e una piccola nave vichinga che naviga: è l'unico richiamo al gioco, un giocatore in viaggio guidato dalla luce.</li>
+    <li><b>La scrittura è una sola linea.</b> Tutte le lettere hanno lo stesso spessore, terminali tondi, forme morbide (la o e la d hanno un leggero overshoot ottico).</li>
+    <li><b>Le lettere non sono piatte</b>: un velo di luce le schiarisce dall'alto e le tinge di verde acqua verso il basso, come se riflettessero l'aurora.</li><li><b>La scintilla sulla j</b> è una stella a quattro punte: un'altra luce del cielo.</li>
+    <li><b>Il simbolo</b> è proprio quella finestra, in forma di emblema tondo con un anello sottile.</li><li><b>Nel sito</b>, ogni tanto, delle barche (una nave vichinga, una barca a vela, un peschereccio) attraversano il fiordo.</li>
+  </ul>
+  <p class="cap">Il tono dei giochi può cambiare (quieto, nervoso, duro). Il logo no: fiordo e aurora restano.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="n">02 · Logo</div>
+  <h2>Versioni</h2>
+  <div class="grid g2">
+    <div><div class="panel dark"><img src="logo/lockup-light.svg" alt="" style="width:100%"></div><div class="cap"><b>Principale</b> — su fondi scuri. <code>lockup-light.svg</code></div></div>
+    <div><div class="panel light"><img src="logo/lockup-dark.svg" alt="" style="width:100%"></div><div class="cap"><b>Su fondi chiari</b> — <code>lockup-dark.svg</code></div></div>
+    <div><div class="panel dark"><img src="logo/lockup-animated.svg" alt="" style="width:100%"></div><div class="cap"><b>Animato leggero (web)</b> — la tenda ondeggia, la scintilla respira. <code>lockup-animated.svg</code></div></div>
+    <div><div class="panel dark"><img src="logo/wordmark-plain-light.svg" alt="" style="height:60px"></div><div class="cap"><b>Lettere e finestra</b>, senza tenda — barre di navigazione, formati piccoli. <code>wordmark-plain-*.svg</code></div></div>
+  </div>
+  <h3>Simbolo e icone</h3>
+  <div class="grid g4">
+    <div class="panel dark"><img src="logo/mark.svg" width="150" alt=""></div>
+    <div class="panel dark"><img src="logo/icon-simple.svg" width="96" alt=""></div>
+    <div class="panel dark"><img src="logo/mark-mono-light.svg" width="110" alt=""></div>
+    <div class="panel light"><img src="logo/mark-mono-dark.svg" width="110" alt=""></div>
+  </div>
+  <p class="cap">Sotto i 64 px usa <code>icon-simple.svg</code> (favicon, app, avatar). I monocromatici servono per timbri, merch a un colore, stampa in bianco e nero.</p>
+  <h3>Spazio e dimensioni</h3>
+  <p>Attorno al logo lascia almeno l'altezza della <b>o</b>. Minimo: lockup <b>140 px</b> di larghezza, solo lettere <b>80 px</b>, simbolo <b>24 px</b>.</p>
+  <div class="grid g2" style="margin-top:26px">
+    <div class="do"><h4>Fai</h4><ul><li>Usa gli SVG originali.</li><li>Fondi scuri → versione "light"; fondi chiari → "dark".</li><li>Lascia respirare la tenda d'aurora sopra le lettere: nulla deve coprirla.</li></ul></div>
+    <div class="dont"><h4>Non fare</h4><ul><li>Non cambiare spessori, curve o colori dell'aurora.</li><li>Non togliere la finestra dalla o.</li><li>Non rimettere barche, lampade o soli: la luce è l'aurora.</li><li>Non ricomporre il nome con un font.</li></ul></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="n">03 · Splash di avvio</div>
+  <h2>La penna di luce</h2>
+  <p>Sei secondi pensati per l'avvio dei giochi (Unity o altro): il cielo si accende, una penna di luce scrive il nome, la scintilla compare sulla j, la tenda d'aurora sale dietro le lettere, la finestra della o si accende, tutto si specchia sull'acqua; poi un riflesso di luce attraversa le lettere e lo schermo sfuma al nero. C'è anche il suono (sintetizzato, nessuna licenza).</p>
+  <video src="splash/fjordlys-splash.mp4" controls muted loop playsinline></video>
+  <p class="cap">File: <code>brand/splash/fjordlys-splash.mp4</code> (1920×1080, 60 fps, H.264 + AAC), <code>fjordlys-splash-sting.wav</code>, script <code>unity/FjordlysBoot.cs</code>. Istruzioni in <code>brand/splash/README.md</code>.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="n">04 · Colore</div>
+  <h2>Notte, aurora, un po' di rosa</h2>
+  <p>Basi scure e profonde; verde e viola sono l'aurora; <b>rosa</b> e <b>ambra</b> solo per ciò che è pericoloso o prezioso (proiettili, punteggi, avvisi).</p>
+  <div class="grid g4">
+    <div class="sw"><i style="background:#050914"></i><div><b>Natt</b>Sfondo<br><code>#050914</code></div></div>
+    <div class="sw"><i style="background:#0e2340"></i><div><b>Fjord</b>Acqua, orizzonte<br><code>#0E2340</code></div></div>
+    <div class="sw"><i style="background:#F4F7FA"></i><div><b>Snø</b>Lettere, testo su scuro<br><code>#F4F7FA</code></div></div>
+    <div class="sw"><i style="background:#A9B8CC"></i><div><b>Tåke</b>Testi secondari<br><code>#A9B8CC</code></div></div>
+    <div class="sw"><i style="background:#58F2B2"></i><div><b>Nordlys Grønn</b>Aurora, link<br><code>#58F2B2</code></div></div>
+    <div class="sw"><i style="background:#8B6CFF"></i><div><b>Nordlys Fiolett</b>Aurora<br><code>#8B6CFF</code></div></div>
+    <div class="sw"><i style="background:#FF5C93"></i><div><b>Kule</b>Pericolo, proiettili<br><code>#FF5C93</code></div></div>
+    <div class="sw"><i style="background:#FFB454"></i><div><b>Lys</b>Punteggi, avvisi<br><code>#FFB454</code></div></div>
+  </div>
+  <h3>Gradiente aurora</h3>
+  <div class="ramp"><i style="background:#8dffd0"></i><i style="background:#4fdcc4"></i><i style="background:#7f86ff"></i><i style="background:#a98bff"></i></div>
+  <p class="cap">Dal bordo basso (verde) alla punta (viola, sempre più trasparente), come i raggi della tenda. Su fondi chiari usa la versione più scura (<code>lockup-dark.svg</code>).</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="n">05 · Tipografia</div>
+  <h2>Poche regole</h2>
+  <table class="tbl">
+    <tr><th>Uso</th><th>Font</th><th>Note</th></tr>
+    <tr><td>Nome dello studio</td><td>Lettering disegnato</td><td>Non è un font: solo SVG.</td></tr>
+    <tr><td>Titoli e testi</td><td>Segoe UI Variable / system-ui</td><td>Nessun download, leggibile ovunque.</td></tr>
+    <tr><td>Etichette, menu, pulsanti</td><td><b>Chakra Petch</b> 500/600</td><td>MAIUSCOLO, spaziatura +0.15–0.3em, piccolo. Licenza OFL (in <code>site/fonts/</code>).</td></tr>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <div class="n">06 · Voce</div>
+  <h2>Come scriviamo</h2>
+  <div class="grid g2">
+    <div class="do"><h4>Sì</h4><ul><li>Frasi corte e concrete.</li><li>Dire solo ciò che esiste: se un gioco non è annunciato, non si descrive.</li><li>Parlare del nome e del posto da cui nasce.</li></ul></div>
+    <div class="dont"><h4>No</h4><ul><li>Slogan, iperboli, "esperienze epiche".</li><li>Elenchi di valori generici.</li><li>Dettagli inventati su giochi ancora in lavorazione.</li></ul></div>
+  </div>
+  <h3>Esempio</h3>
+  <p><b>Fjordlys Games is an independent game studio, named after the light over Norwegian fjords.</b></p>
+  <p class="cap">È il testo attuale del sito: volutamente breve. Quando vuoi, raccontami la vera storia dello studio e la scrivo con la tua voce.</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="n">07 · Applicazioni</div>
+  <h2>Dove vive il brand</h2>
+  <table class="tbl">
+    <tr><th>Canale</th><th>Asset</th><th>File</th></tr>
+    <tr><td>Sito</td><td>Hero = la stessa animazione dello splash</td><td><code>site/</code></td></tr>
+    <tr><td>Avvio giochi</td><td>Video + suono + script Unity</td><td><code>brand/splash/</code></td></tr>
+    <tr><td>Avatar social / Steam</td><td>Simbolo su fondo Natt</td><td><code>social/avatar-*.png</code>, <code>steam/</code></td></tr>
+    <tr><td>Banner social</td><td>1500×500 (X/Bluesky), 2560×1440 (YouTube)</td><td><code>social/banner-*.png</code></td></tr>
+    <tr><td>Anteprima link</td><td>Open Graph 1200×630</td><td><code>site/assets/og-image.png</code></td></tr>
+    <tr><td>Stampa e partner</td><td>SVG + PNG trasparenti</td><td><code>brand/press-kit/</code></td></tr>
+  </table>
+  <p class="cap" style="margin-top:18px">Rigenerazione: <code>node tools/build-logo.mjs</code> (tutti gli SVG e i dati del lettering), poi <code>node tools/build-assets.mjs</code> (PNG).</p>
+</div></section>
+
+</body>
+</html>

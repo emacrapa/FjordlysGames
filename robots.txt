@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /_brand/
 Allow: /
 
 Sitemap: https://fjordlysgames.com/sitemap.xml

@@ -26,7 +26,9 @@ a{color:inherit}
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(18px,4vw,48px);transition:background .4s,box-shadow .4s}
 .nav.solid{background:rgba(5,9,20,.82);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
 .brand img{height:34px;width:auto}
+.brand-sub{font:600 .72rem var(--f-ui);letter-spacing:.34em;text-transform:uppercase;color:var(--mist);padding-top:6px}
 .nav nav{display:flex;gap:clamp(18px,3vw,38px);font:600 .78rem var(--f-ui);letter-spacing:.16em;text-transform:uppercase}
 .nav nav a{text-decoration:none;color:var(--mist);transition:color .2s}
 .nav nav a:hover{color:var(--snow)}
