@@ -6,17 +6,24 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  *{margin:0}body{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px;color:#F4F7FA;
-  font:400 1.1rem/1.7 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-  background:radial-gradient(60% 50% at 25% 10%,rgba(88,242,178,.28),transparent 60%),radial-gradient(50% 45% at 80% 5%,rgba(139,108,255,.3),transparent 60%),#0B1426}
-  img{width:140px;margin:0 auto 26px}h1{font:600 clamp(2rem,6vw,3.4rem)/1.1 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin-bottom:12px}
-  p{color:#A9B8CC;margin-bottom:28px}a{display:inline-block;color:#06231b;font-weight:600;text-decoration:none;padding:13px 26px;border-radius:99px;background:linear-gradient(100deg,#58F2B2,#43d6c8)}
+  @font-face{font-family:"Pixelify Sans";src:url(/fonts/PixelifySans.ttf);font-weight:400 700}
+  @font-face{font-family:"Silkscreen";src:url(/fonts/Silkscreen-Bold.ttf);font-weight:700}
+  *{margin:0}body{min-height:100svh;display:grid;place-items:center;text-align:center;padding:24px;color:#F4F7FA;background:#050914;
+  font:400 1.3rem/1.5 "Pixelify Sans","Segoe UI",system-ui,sans-serif;font-variant-ligatures:none;
+  background-image:linear-gradient(#050914,#0a1428 60%,#12304A)}
+  img{width:160px;margin:0 auto 26px;image-rendering:pixelated}
+  h1{font:700 clamp(2.6rem,9vw,5rem)/1 "Pixelify Sans";margin-bottom:14px;text-shadow:4px 4px 0 #000}
+  h1 span{color:#FF4D8D}
+  p{color:#A9B8CC;margin-bottom:30px}
+  a{display:inline-block;color:#03150e;font:700 .85rem "Silkscreen",monospace;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:16px 24px;background:#58F2B2;
+  box-shadow:0 -4px 0 #0e5a40,0 4px 0 #0e5a40,-4px 0 0 #0e5a40,4px 0 0 #0e5a40,inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.25)}
+  a:hover{background:#9bffd6}
 </style>
 </head>
 <body><main>
   <img src="/assets/logo/mark-animated.svg" alt="">
-  <h1>Lost at sea</h1>
-  <p>This page drifted out of the fjord. Let's sail you back.</p>
-  <a href="/">Back to Fjordlys Games</a>
+  <h1>4<span>0</span>4</h1>
+  <p>This page drifted out of the fjord.<br>Let&rsquo;s get you back to shore.</p>
+  <a href="/">&#9654; Back to Fjordlys Games</a>
 </main></body>
 </html>

@@ -1,6 +1,8 @@
 /* Fjordlys Games — site behaviour. Edit CONFIG below; nothing else needs touching. */
+import { initGame } from './play.js';
+
 const CONFIG = {
-  email: 'hello@fjordlysgames.com',        // ← make sure this mailbox/forwarder exists
+  email: 'fjordlysgames@gmail.com',        // ← shown on the page; swap for hello@fjordlysgames.com once a forwarder exists
   newsletterEndpoint: '',                  // ← e.g. a Buttondown / MailerLite / Formspree form URL (POST, field "email")
   steamUrl: '',                            // ← paste your Steam page URL when it exists; the button appears automatically
   goatcounter: '',                         // ← your GoatCounter code, e.g. 'fjordlys' → https://fjordlys.goatcounter.com (cookie-less)
@@ -49,7 +51,7 @@ $('#signup').addEventListener('submit', async (e) => {
   try {
     const r = await fetch(CONFIG.newsletterEndpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new URLSearchParams({ email }) });
     if (!r.ok) throw 0;
-    msg.textContent = 'Thank you! You are on the list.'; msg.className = 'fine ok'; e.target.reset();
+    msg.textContent = 'Thank you, you are on the list.'; msg.className = 'fine ok'; e.target.reset();
   } catch { msg.textContent = 'Something went wrong. Please try again in a moment.'; msg.className = 'fine err'; }
 });
 
@@ -57,38 +59,28 @@ $('#signup').addEventListener('submit', async (e) => {
 const nav = $('#nav');
 const onScroll = () => nav.classList.toggle('solid', scrollY > 40);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
-const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .15 });
+const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.12 });
 $$('.reveal').forEach((el) => io.observe(el));
 
-/* ── stars + shooting stars ── */
+/* ── hero: the boot animation (logo drawn by a pen of light over the aurora), then it keeps breathing ── */
 (() => {
-  const cv = $('#stars'); const cx = cv.getContext('2d'); let W, H, stars = [], shoot = null;
-  const resize = () => {
-    const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
-    stars = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H * .62, r: Math.random() * 1.3 + .3, p: Math.random() * 6.28, s: Math.random() * 1.6 + .4 }));
+  const hero = $('.hero'), cv = $('#scene');
+  if (!window.FjordlysArt) return;
+  const art = FjordlysArt.create(cv, { layout: 'hero' });
+  let mx = 0.5, running = true, last = 0, t0 = performance.now();
+  const fit = () => { const k = Math.min(devicePixelRatio || 1, 1.25); art.resize(hero.clientWidth * k, hero.clientHeight * k); };
+  fit(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) art.render(20, {}); }, 150); });
+  if (reduce) { art.render(20, {}); return; }
+  hero.addEventListener('pointermove', (e) => { mx = (e.clientX - hero.getBoundingClientRect().left) / hero.clientWidth; }, { passive: true });
+  new IntersectionObserver(([en]) => { running = en.isIntersecting; }, { threshold: 0 }).observe(hero);
+  const frame = (now) => {
+    requestAnimationFrame(frame);
+    if (!running || now - last < 33) return; last = now;
+    const T = (now - t0) / 1000, k = art.size[1] / 1080;
+    art.render(T + 20, { intro: T < 5.4 ? T : null, mx, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });
   };
-  const frame = (t) => {
-    cx.clearRect(0, 0, W, H);
-    for (const s of stars) { cx.globalAlpha = reduce ? .7 : .35 + .55 * Math.abs(Math.sin(t / 1000 * s.s + s.p)); cx.fillStyle = '#F4F7FA'; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.283); cx.fill(); }
-    if (!reduce) {
-      if (!shoot && Math.random() < .0025) shoot = { x: Math.random() * W * .8, y: Math.random() * H * .25, l: 0 };
-      if (shoot) { shoot.l += 9; shoot.x += 9; shoot.y += 4;
-        const g = cx.createLinearGradient(shoot.x, shoot.y, shoot.x - 90, shoot.y - 40); g.addColorStop(0, 'rgba(244,247,250,.9)'); g.addColorStop(1, 'rgba(244,247,250,0)');
-        cx.globalAlpha = 1; cx.strokeStyle = g; cx.lineWidth = 1.6; cx.beginPath(); cx.moveTo(shoot.x, shoot.y); cx.lineTo(shoot.x - 90, shoot.y - 40); cx.stroke();
-        if (shoot.l > 260) shoot = null; }
-    }
-    if (!reduce) requestAnimationFrame(frame);
-  };
-  resize(); addEventListener('resize', resize); requestAnimationFrame(frame); if (reduce) frame(0);
+  requestAnimationFrame(frame);
 })();
 
-/* ── gentle parallax on the fjord layers ── */
-if (!reduce) {
-  const far = $('.l-far'), mid = $('.l-mid'), near = $('.l-near');
-  addEventListener('pointermove', (e) => {
-    const x = (e.clientX / innerWidth - .5), y = (e.clientY / innerHeight - .5);
-    far.style.transform = `translate(${x * -8}px,${y * -3}px)`;
-    mid.style.transform = `translate(${x * -18}px,${y * -5}px)`;
-    near.style.transform = `translate(${x * -34}px,${y * -8}px)`;
-  }, { passive: true });
-}
+/* ── the dodging game ── */
+initGame({ canvas: $('#game'), overlay: $('#overlay'), title: $('#ov-title'), msg: $('#ov-msg'), startBtn: $('#start'), hud: $('#hud'), timeEl: $('#time'), bestEl: $('#best') });
