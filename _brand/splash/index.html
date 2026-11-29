@@ -8,7 +8,7 @@
 /* Boot splash, 6 s. ?t=3.2 freezes a moment; ?w=1920&h=1080 sets the size. window.renderAt(sec) is used by tools/record-splash.mjs */
 const q = new URLSearchParams(location.search);
 const W = +q.get('w') || 1920, H = +q.get('h') || 1080, D = FjordlysArt.DURATION;
-const cv = document.getElementById('c'), art = FjordlysArt.create(cv, { layout: 'splash' }); art.resize(W, H);
+const cv = document.getElementById('c'), art = FjordlysArt.create(cv, { layout: q.has('hero') ? 'hero' : 'splash', fjord: +q.get('fjord') || 0 }); art.resize(W, H);
 const fadeAt = (s) => s > D - 0.9 ? Math.max(0, (D - s) / 0.9) : (s < 0.6 ? s / 0.6 : 1);
 window.renderAt = (s) => art.render(s + 20, { intro: s, fade: fadeAt(s) });   // +20 so the ambient motion never starts at zero
 window.DURATION = D;

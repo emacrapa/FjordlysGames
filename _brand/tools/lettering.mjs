@@ -67,9 +67,14 @@ export function windowDefs(p = 'w') {
 <clipPath id="${p}c"><circle r="1"/></clipPath>`;
 }
 export const CLIFF_L = 'M-1.1 .3V-.65L-.9 -.78L-.78 -.5L-.7 -.2L-.52 .05L-.42 .3Z', CLIFF_R = 'M1.1 .3V-.5L.95 -.62L.82 -.36L.72 -.1L.58 .08L.5 .3Z', RIDGE = 'M-1.1 .3V.12L-.7 .02L-.5 .14L-.25 -.04L0 .12L.3 .02L.55 .15L.8 -.02L1.1 .1V.3Z';
-/* a tiny longship sailing in the valley: the only nod to games (a player, going somewhere, led by the light) */
-export const SHIP = { hull: 'M-.22 .14Q-.2 .26 -.12 .31L.12 .31Q.2 .26 .22 .12L.18 .17L-.18 .17Z', mast: 'M-.012 -.14H.012V.17H-.012Z', sail: 'M-.115 -.12H.115L.1 .09H-.1Z' };
-const shipSvg = (o = 1) => `<g opacity="${o}"><path d="${SHIP.hull}" fill="#cfe0f2"/><path d="${SHIP.mast}" fill="#cfe0f2"/><path d="${SHIP.sail}" fill="#f4f7fa"/></g>`;
+/* a longship (dragon prow, sheer line, square sail, rigging) drawn in unit coordinates: width ≈ 1.2, waterline y = 0, keel +.12, mast top −.6.
+   It is the one nod to games in the logo: a player in no hurry, under the light. */
+export const SHIP = {
+  hull: 'M-.55 -.17L-.5 -.15Q0 .07 .46 -.14L.5 -.22C.5 -.3 .52 -.36 .58 -.36C.62 -.36 .66 -.33 .67 -.3L.6 -.29C.57 -.29 .56 -.26 .56 -.22L.55 -.12Q.42 .11 0 .12Q-.4 .11 -.55 -.17Z',
+  mast: 'M-.012 -.6H.012V-.04H-.012Z', yard: 'M-.3 -.52H.3V-.5H-.3Z',
+  sail: 'M-.28 -.5Q0 -.44 .28 -.5L.25 -.15Q0 -.09 -.25 -.15Z', rig: 'M0 -.6L.52 -.22M0 -.6L-.52 -.16',
+};
+const shipSvg = (o = 1) => `<g opacity="${o}"><g fill="#050a16" stroke="#8fe9f0" stroke-width=".014" stroke-linejoin="round"><path d="${SHIP.hull}"/><path d="${SHIP.sail}" fill="#0b1830"/></g><path d="${SHIP.mast}" fill="#050a16"/><path d="${SHIP.yard}" fill="#050a16"/><path d="${SHIP.rig}" stroke="#050a16" stroke-width=".011" fill="none"/></g>`;
 const CL = CLIFF_L, CR = CLIFF_R;
 export function windowBody(cx, cy, r, p = 'w', { detail = 1 } = {}) {
   let rays = '';
@@ -80,10 +85,10 @@ export function windowBody(cx, cy, r, p = 'w', { detail = 1 } = {}) {
 <g filter="url(#${p}b)">${rays}</g><path d="M-1 -.02C-.7 -.12 -.4 .02 -.1 -.08S.6 -.1 1 -.04" fill="none" stroke="#c4ffe9" stroke-width=".07" filter="url(#${p}b)" opacity=".85"/>
 <rect x="-1" y=".3" width="2" height=".8" fill="url(#${p}wt)"/>
 <g transform="translate(0 .6) scale(1 -1)" opacity=".5"><path d="${RIDGE}" fill="#16466a"/><path d="${CL}" fill="#050a16"/><path d="${CR}" fill="#050a16"/></g>
-<ellipse cx="0" cy=".52" rx=".4" ry=".07" fill="#46e0b8" opacity=".5" filter="url(#${p}b2)"/>${detail ? `<g transform="translate(.02 .6) scale(1 -1)">${shipSvg(.28)}</g>` : ''}
+<ellipse cx="0" cy=".52" rx=".4" ry=".07" fill="#46e0b8" opacity=".5" filter="url(#${p}b2)"/>${detail ? `<g transform="translate(.03 .3) scale(.62 -.62)" opacity=".55">${shipSvg(.5)}</g>` : ''}
 <path d="${RIDGE}" fill="#16466a"/><path d="${CL}" fill="#050a16"/><path d="${CR}" fill="#050a16"/>
 <path d="M-.9 -.78L-.78 -.5L-.7 -.2L-.52 .05L-.42 .3M.95 -.62L.82 -.36L.72 -.1L.58 .08L.5 .3" fill="none" stroke="#6fc6d6" stroke-width=".025" stroke-linejoin="round" opacity=".75"/>
-<rect x="-1" y=".298" width="2" height=".012" fill="#7dffc9" opacity=".5"/>${detail ? `<g transform="translate(.02 0)">${shipSvg(1)}</g>` : ''}</g></g>`;
+<rect x="-1" y=".298" width="2" height=".012" fill="#7dffc9" opacity=".5"/>${detail ? `<g transform="translate(.03 .3) scale(.62)">${shipSvg(1)}</g>` : ''}</g></g>`;
 }
 
 /** GAMES: monoline rounded caps matching the strokes */

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fjordlys Games — Independent game studio</title>
-<meta name="description" content="Fjordlys Games is an independent game studio. Our first game is in development.">
+<meta name="description" content="Fjordlys Games is an independent game studio named after the light over Norwegian fjords. Our first game is in development.">
 <meta name="theme-color" content="#050914">
 <link rel="canonical" href="https://fjordlysgames.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -26,6 +26,7 @@
   "description": "Independent video game studio.", "url": "https://fjordlysgames.com/", "logo": "https://fjordlysgames.com/assets/logo/mark.svg" }
 </script>
 <link rel="stylesheet" href="css/site.css">
+<noscript><style>.hero{background:#04070f url(assets/og-image.png) center/cover}.reveal{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -42,22 +43,26 @@
 <main id="main">
 <section class="hero" id="top">
   <h1 class="sr">Fjordlys Games</h1>
-  <canvas id="scene" role="img" aria-label="Fjordlys Games logo over an aurora and a fjord"></canvas>
+  <canvas id="scene" role="img" aria-label="Fjordlys Games logo over an aurora and a Norwegian fjord"></canvas>
+  <p class="fjord-name" id="fjord-name" aria-live="off"></p>
   <a class="scroll" href="#studio" aria-label="Scroll down"><span></span></a>
 </section>
 
 <section class="section" id="studio">
-  <div class="wrap split">
-    <div class="reveal">
-      <p class="label">Studio</p>
-      <h2>Fjord<span class="plus">+</span>lys</h2>
-    </div>
-    <div class="reveal">
-      <dl class="defs">
-        <div><dt>fjord</dt><dd>a long, narrow arm of the sea between steep cliffs.</dd></div>
-        <div><dt>lys</dt><dd>light, in Norwegian.</dd></div>
-      </dl>
-      <p class="prose">Fjordlys Games is an independent game studio, named after the light over Norwegian fjords.</p>
+  <div class="wrap">
+    <div class="studio reveal">
+      <div class="studio-head">
+        <p class="label">Studio</p>
+        <h2>Fjord<span class="plus">+</span>lys</h2>
+        <dl class="defs">
+          <div><dt>fjord</dt><dd>a long, narrow arm of the sea between steep cliffs.</dd></div>
+          <div><dt>lys</dt><dd>light, in Norwegian.</dd></div>
+        </dl>
+      </div>
+      <div class="studio-text">
+        <p class="lead">Fjordlys Games is a small independent studio. We make video games one at a time, and we keep the team small so that every game has a point of view.</p>
+        <p>The name comes from Norway and from the pictures we keep going back to: still water, tall cliffs, a long way to sail, the aurora over all of it. Not every game we make will be quiet, but every one of them starts somewhere in that picture.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -66,37 +71,24 @@
   <div class="wrap">
     <p class="label reveal">Games</p>
     <div class="first reveal">
-      <div>
+      <div class="first-info">
         <h2>First game</h2>
         <p class="status"><i></i> In development</p>
-        <a class="btn" id="steam-btn" href="#" hidden target="_blank" rel="noopener">Wishlist on Steam</a>
+        <p class="muted">Title, trailer and Steam page are not ready yet. The newsletter hears about them first.</p>
+        <a class="btn primary" id="steam-btn" href="#" hidden target="_blank" rel="noopener">Wishlist on Steam</a>
       </div>
       <form class="signup" id="signup" novalidate>
-        <label for="email">Get an email when there is news</label>
+        <h3>Newsletter</h3>
+        <p class="muted">A short email when there is real news: announcements, demos, release dates. Nothing else.</p>
+        <label class="sr" for="email">Email address</label>
         <div class="row">
-          <input id="email" type="email" placeholder="you@email.com" autocomplete="email" required>
-          <button class="btn primary" type="submit">Notify me</button>
+          <input id="email" name="email" type="email" placeholder="you@email.com" autocomplete="email" required>
+          <button class="btn primary" type="submit">Subscribe</button>
         </div>
-        <p class="fine" id="signup-msg" role="status" aria-live="polite">One email per announcement. Unsubscribe anytime.</p>
+        <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="consent"><input id="consent" name="consent" type="checkbox" required><span>I agree to receive emails from Fjordlys Games about its games. I can unsubscribe at any time. More in the <a href="privacy.html">Privacy Policy</a>.</span></label>
+        <p class="fine" id="signup-msg" role="status" aria-live="polite"></p>
       </form>
-    </div>
-
-    <div class="play reveal" id="play">
-      <div class="play-info">
-        <p class="label">Playground</p>
-        <h3>Aurora Dodge</h3>
-        <p>A small test. Move with the mouse, touch or arrow keys, and keep clear of the lights.</p>
-        <p class="best" id="best">Best: --</p>
-      </div>
-      <div class="screen">
-        <canvas id="game" width="480" height="624" aria-label="Aurora Dodge, a small dodging game" tabindex="0"></canvas>
-        <div class="hud" id="hud" hidden><span id="time">0.0</span> s</div>
-        <div class="overlay" id="overlay">
-          <p class="ov-title" id="ov-title">Aurora Dodge</p>
-          <p class="ov-msg" id="ov-msg">Survive as long as you can.</p>
-          <button class="btn primary" id="start" type="button">Start</button>
-        </div>
-      </div>
     </div>
   </div>
 </section>
@@ -105,15 +97,25 @@
   <div class="wrap narrow center reveal">
     <p class="label">Contact</p>
     <h2>Say hello</h2>
+    <p class="muted">Press, collaborations, feedback.</p>
     <p class="mailrow"><a class="mail" id="mail" href="#">&hellip;</a></p>
-    <ul class="social" id="social"></ul>
+    <ul class="social" id="social" aria-label="Find us elsewhere"></ul>
+    <p><a class="btn" href="press.html">Press kit</a></p>
   </div>
 </section>
 </main>
 
 <footer class="footer">
-  <img src="assets/logo/mark.svg" alt="" width="48" height="48">
-  <p>&copy; <span id="year">2026</span> Fjordlys Games</p>
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <img src="assets/logo/mark.svg" alt="" width="56" height="56">
+      <p>Fjordlys Games<br><span>Independent game studio</span></p>
+    </div>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#studio">Studio</a><a href="#games">Games</a><a href="#contact">Contact</a><a href="press.html">Press kit</a><a href="privacy.html">Privacy &amp; cookies</a>
+    </nav>
+    <p class="foot-note">&copy; <span id="year">2026</span> Fjordlys Games. No cookies, no tracking banners.<span id="legal"></span></p>
+  </div>
 </footer>
 
 <script src="js/lettering.js"></script>

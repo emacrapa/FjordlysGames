@@ -33,3 +33,7 @@ node _brand/tools/serve.mjs . 5173    # site at http://localhost:5173/, kit at /
 ```
 
 `js/art.js` (the renderer) is shared by the website hero, the splash and the still images.
+
+## Site settings
+
+Email, Steam and social links, newsletter endpoint and provider, analytics code and the legal line (company name, address, VAT) live in `js/config.js`. The privacy policy (`privacy.html`) and the press page (`press.html`) read from it. Add your legal details before launch if you are a registered business.

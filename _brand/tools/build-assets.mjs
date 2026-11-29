@@ -62,5 +62,10 @@ shot(img('mark.svg', 1024, 1024), join(pr, 'mark-1024.png'), 1024, 1024, true);
 shot(img('icon-simple.svg', 1024, 1024), join(pr, 'icon-simple-1024.png'), 1024, 1024, true);
 for (const f of readdirSync(join(root, 'logo'))) copyFileSync(join(root, 'logo', f), join(pr, f));
 
+/* one zip with the whole press kit (Windows PowerShell) */
+const zip = join(pr, 'fjordlys-press-kit.zip');
+const fwd = (p) => p.replace(/[\\]/g, '/');
+try { execFileSync('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${fwd(pr)}/*.svg','${fwd(pr)}/*.png' -DestinationPath '${fwd(zip)}' -Force`], { stdio: 'ignore' }); console.log('✓ press-kit/fjordlys-press-kit.zip'); } catch { console.log('(skipped the zip: PowerShell not available)'); }
+
 rmSync(tmp, { recursive: true, force: true });
 console.log('done');

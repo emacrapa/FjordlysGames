@@ -62,7 +62,7 @@ const emblem = (strokeW, detail) => `<defs>${letterGrad('mt')}${windowDefs('w')}
 const mtFix = (s) => s.replace('id="mt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="142"', 'id="mt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"');
 files['mark.svg'] = svg([0, 0, 200, 200], mtFix(emblem(8, 1)));
 files['icon-simple.svg'] = svg([0, 0, 200, 200], mtFix(emblem(15, 0)));
-const monoMark = (col) => `<clipPath id="mc"><circle cx="100" cy="100" r="87"/></clipPath><circle cx="100" cy="100" r="95" fill="none" stroke="${col}" stroke-width="8"/><g clip-path="url(#mc)"><g fill="${col}" transform="translate(100 100) scale(87)"><path d="${CLIFF_L}"/><path d="${CLIFF_R}"/><rect x="-1" y=".4" width="2" height=".05"/><rect x="-.6" y=".6" width="1.2" height=".04"/><g transform="translate(.02 0)"><path d="${SHIP.hull}"/><path d="${SHIP.mast}"/><path d="${SHIP.sail}"/></g></g></g>`;
+const monoMark = (col) => `<clipPath id="mc"><circle cx="100" cy="100" r="87"/></clipPath><circle cx="100" cy="100" r="95" fill="none" stroke="${col}" stroke-width="8"/><g clip-path="url(#mc)"><g fill="${col}" transform="translate(100 100) scale(87)"><path d="${CLIFF_L}"/><path d="${CLIFF_R}"/><rect x="-1" y=".4" width="2" height=".05"/><rect x="-.6" y=".6" width="1.2" height=".04"/><g transform="translate(.03 .3) scale(.62)"><path d="${SHIP.hull}"/><path d="${SHIP.sail}"/><path d="${SHIP.mast}"/><path d="${SHIP.yard}"/></g></g></g>`;
 files['mark-mono-light.svg'] = svg([0, 0, 200, 200], monoMark(C.snow));
 files['mark-mono-dark.svg'] = svg([0, 0, 200, 200], monoMark(C.night));
 
