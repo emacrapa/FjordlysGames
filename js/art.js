@@ -84,7 +84,8 @@
     const fgx = fg ? fg.getContext('2d') : null;
     let W = 0, H = 0, yH = 0, S = 1, wordX = 0, wordBase = 0, wordScale = 1, frameN = 0, reflDirty = true;
     let aur, aurCtx, aurImg, AW = 0, AH = 0, stars = [], mount = [], mcomp, mcCtx, mcKey = "", skyGrad, refl, reflCtx, wordC, wordCtx, glowA, glowACtx, glowB, glowBCtx, glowC, glowCtx, curC, curCtx, hlfC, hlfCtx, vig = null;
-    let gl = null, glc = null, glU = null;
+    let gl = null, glc = null, glU = null, dgl = null, dgc = null, dU = null;
+    const FILT = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(1px)'; return c.filter === 'blur(1px)'; } catch (e) { return false; } })();
     let cYc, cInvL, cRay, cBoost, wb = { x: 0, y: 0, w: 1, h: 1 }, games = { gs: 1, x: 0, y: 0 }, fr = null, fgScale = 1, offline = true;
     const mk = (cw, ch) => { const c = document.createElement('canvas'); c.width = Math.max(1, cw); c.height = Math.max(1, ch); return [c, c.getContext('2d')]; };
 
@@ -178,6 +179,7 @@
       W = canvas.width = Math.max(2, Math.round(w)); H = canvas.height = Math.max(2, Math.round(h)); S = H / 1080; offline = !fg;
       yH = H * (layout === 'splash' ? 0.79 : 0.78);
       if (!glc) initGL();
+      if (!dgc) initDrape();
       if (gl) { glc.width = W; glc.height = Math.ceil(yH); } else buildGrid();
       [mcomp, mcCtx] = mk(W, Math.ceil(yH)); mcKey = ""; [refl, reflCtx] = mk(W, Math.ceil(H - yH));
       skyGrad = ctx.createLinearGradient(0, 0, 0, yH); skyGrad.addColorStop(0, "#020409"); skyGrad.addColorStop(0.55, "#060d1c"); skyGrad.addColorStop(1, "#0e2340");
@@ -330,7 +332,7 @@ void main() {
 
     /* the aurora drape behind the name: one soft body with a wavy lower edge plus fine striations (same formulas as tools/lettering.mjs).
        The body is painted small and lifted in two bilinear steps (soft, no blur filter); striations are drawn crisp. It rises behind the pen: at every x it appears just as the letter there is being written. */
-    function paintCurtain(g, t, T, live) {
+    function paintCurtainCPU(g, t, T, live) {
       const Wd = FJ.width, sc = wordScale, ph = t * 0.12, bot = [], tp = [], rv = [];
       let any = 0;
       for (let x = 6; x <= Wd - 6; x += 4) {
@@ -352,6 +354,67 @@ void main() {
       g.setTransform(sc, 0, 0, sc, ox, oy); g.fillStyle = grad(g);
       for (let x = 10; x < Wd - 10; x += 3.1) { const i = Math.min(tp.length - 1, Math.round((x - 6) / 4)); g.globalAlpha = (0.05 + 0.14 * Math.abs(Math.sin(x * 1.7) * Math.cos(x * 0.37))) * 3.2 * rv[i]; g.fillRect(x, tp[i][1], 1.7, bot[i][1] - tp[i][1]); }
       g.globalAlpha = 1;
+    }
+
+    const DFS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uR, uO; uniform float uS, uT, uPh, uLive, uWd, uW0, uW1;
+float sm(float a, float b, float x) { float u = clamp((x - a) / (b - a), 0.0, 1.0); return u * u * (3.0 - 2.0 * u); }
+void main() {
+  float x = (gl_FragCoord.x - uO.x) / uS, y = (uR.y - gl_FragCoord.y - uO.y) / uS;
+  float by = 34.0 + 9.0 * sin(x * 0.03 + 1.0 + uPh) + 4.0 * sin(x * 0.071 + 2.0 + uPh * 1.3);
+  float tpr = sm(6.0, 90.0, x) * sm(uWd - 6.0, uWd - 90.0, x);
+  float r = uLive > 0.5 ? sm(0.0, 1.0, (uT - (uW0 + (x / uWd) * (uW1 - uW0)) + 0.1) / 0.8) : 1.0;
+  float h = (30.0 + 30.0 * (0.5 + 0.5 * sin(x * 0.021 + 0.4 + uPh * 0.8)) * (0.72 + 0.28 * sin(x * 0.057 + 2.0 + uPh))) * tpr * r;
+  float px = 1.0 / uS, d = by - y;
+  vec3 c = vec3(0.0); float A = 0.0;
+  if (h > 0.6 && d > 0.0) {
+    float u = d / h;
+    if (u < 1.0) {
+      float t = clamp((46.0 - y) / 102.0, 0.0, 1.0);
+      vec3 c0 = vec3(0.616, 1.0, 0.847), c1 = vec3(0.275, 0.878, 0.722), c2 = vec3(0.553, 0.482, 1.0);
+      vec3 col = t < 0.45 ? mix(c0, c1, t / 0.45) : mix(c1, c2, clamp((t - 0.45) / 0.35, 0.0, 1.0));
+      float ray = (0.7 + 0.3 * (0.5 + 0.5 * sin(x * 0.85 + 1.7 * sin(x * 0.13 + uPh * 0.6)))) * (0.9 + 0.1 * sin(x * 3.1 + uPh));
+      float a = 0.9 * sm(0.0, px * 1.5, d) * (1.0 - sm(0.5, 1.0, u)) * mix(1.0, ray, sm(0.03, 0.55, u));
+      c = col * a; A = a;
+    }
+  }
+  float edge = (x > 6.0 && x < uWd - 6.0) ? r : 0.0;
+  float la = 0.72 * edge * exp(-pow(d / 1.5, 2.0));
+  c = c * (1.0 - la) + vec3(0.77, 1.0, 0.914) * la; A = A * (1.0 - la) + la;
+  float lo = d < 0.0 ? 0.2 * edge * exp(d / 3.5) : 0.0;
+  c = c * (1.0 - lo) + vec3(0.27, 0.88, 0.72) * lo; A = A * (1.0 - lo) + lo;
+  gl_FragColor = vec4(c, A);
+}`;
+    function initDrape() {
+      try {
+        dgc = document.createElement('canvas');
+        const g = dgc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+        if (!g) return;
+        const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error('shader'); return s; };
+        const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); g.attachShader(pr, sh(g.FRAGMENT_SHADER, DFS)); g.linkProgram(pr);
+        if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error('link');
+        g.useProgram(pr);
+        const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+        const loc = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+        dU = {}; for (const n of ['uR', 'uO', 'uS', 'uT', 'uPh', 'uLive', 'uWd', 'uW0', 'uW1']) dU[n] = g.getUniformLocation(pr, n);
+        dgc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); dgl = null; });
+        dgl = g;
+      } catch (e) { dgl = null; }
+    }
+    function paintCurtain(g, t, T, live) {
+      if (!dgl) return paintCurtainCPU(g, t, T, live);
+      if (live && T < WRITE0 - 0.2) return;
+      if (dgc.width !== wb.w || dgc.height !== wb.h) { dgc.width = wb.w; dgc.height = wb.h; }
+      const u = dU, q = dgl;
+      q.viewport(0, 0, wb.w, wb.h);
+      q.uniform2f(u.uR, wb.w, wb.h); q.uniform2f(u.uO, wordX - wb.x, wordBase - 100 * wordScale - wb.y); q.uniform1f(u.uS, wordScale);
+      q.uniform1f(u.uT, T); q.uniform1f(u.uPh, t * 0.12); q.uniform1f(u.uLive, live ? 1 : 0); q.uniform1f(u.uWd, FJ.width); q.uniform1f(u.uW0, WRITE0); q.uniform1f(u.uW1, WRITE1);
+      q.drawArrays(q.TRIANGLES, 0, 3);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dgc, 0, 0);
     }
 
     /* the "o": a window onto the fjord — aurora in the sky, two cliffs, water that mirrors them */
@@ -423,7 +486,7 @@ void main() {
       if (sk <= 0) return;
       const sp = FJ.spark, br = 1 + 0.1 * Math.sin(t * 2.4);
       g.save(); g.translate(sp.cx, sp.cy); g.scale(sk * br, sk * br);
-      if (glow) { const gl = g.createRadialGradient(0, 0, 0, 0, 0, 30); gl.addColorStop(0, 'rgba(180,255,235,0.55)'); gl.addColorStop(1, 'rgba(180,255,235,0)'); g.fillStyle = gl; g.fillRect(-30, -30, 60, 60); }
+      if (glow) { const gl = g.createRadialGradient(0, 0, 0, 0, 0, 30); gl.addColorStop(0, 'rgba(180,255,235,0.5)'); gl.addColorStop(0.3, 'rgba(180,255,235,0.2)'); gl.addColorStop(0.6, 'rgba(180,255,235,0.05)'); gl.addColorStop(1, 'rgba(180,255,235,0)'); g.fillStyle = gl; g.fillRect(-30, -30, 60, 60); }
       g.fillStyle = '#e9fff8'; g.fill(SPARK); g.restore();
     }
 
@@ -437,7 +500,6 @@ void main() {
       const rh = H - yH;
       if (!fast || reflDirty || frameN % 3 === 0) { reflCtx.setTransform(1, 0, 0, -1, 0, rh); reflCtx.clearRect(0, 0, W, rh); reflCtx.drawImage(canvas, 0, yH - rh, W, rh, 0, 0, W, rh); reflDirty = false; }
       const wg = ctx.createLinearGradient(0, yH, 0, H); wg.addColorStop(0, '#0b2036'); wg.addColorStop(1, '#03060d'); ctx.fillStyle = wg; ctx.fillRect(0, yH, W, H - yH);
-      if (o.boats) boats(ctx, t);
       const shine = intro == null ? ((t * 0.12) % 4 < 1 ? (t * 0.12) % 4 : -1) : (T > 4.4 && T < 5.4 ? (T - 4.4) / 1.0 : -1);
 
       /* the soft word layer: drape, letters, window, spark (also what the water mirrors and what glows) */
@@ -466,12 +528,14 @@ void main() {
       for (let i = 0; i < 18; i++) { const ph = i * 2.399, yy = yH + (((i * 47) % 100) / 100) * rh * 0.55 + 5 * S, cx = W * (0.5 + 0.34 * Math.sin(ph * 3.1 + t * 0.06)), w = (50 + 90 * (((i * 13) % 7) / 7)) * S; ctx.globalAlpha = (0.04 + 0.07 * (0.5 + 0.5 * Math.sin(t * 0.8 + ph))) * reflAmt * (1 - (yy - yH) / rh); ctx.fillRect(cx - w / 2, yy, w, Math.max(1, 1.2 * S)); }
       ctx.globalAlpha = 1;
       const hl = ctx.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, 'rgba(90,220,200,0)'); hl.addColorStop(0.5, `rgba(120,230,215,${0.3 * amp})`); hl.addColorStop(1, 'rgba(120,150,255,0)'); ctx.fillStyle = hl; ctx.fillRect(0, yH - 0.5, W, Math.max(1, S * 1.2));
+      if (o.boats) boats(ctx, t);                                   // the boats pass in front of the ripples
 
       /* glow around the name: the word canvas shrunk and stretched back (cheap blur), added on top */
-      for (const [c, x, from] of [[glowA, glowACtx, wordC], [glowB, glowBCtx, glowA], [glowC, glowCtx, glowB]]) { x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = true; x.clearRect(0, 0, c.width, c.height); x.drawImage(from, 0, 0, c.width, c.height); }   // each step halves the size: a proper box filter, then two soft lifts
+      const bl = (c, x, from, px) => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = true; if (FILT && px) x.filter = 'blur(' + px + 'px)'; x.drawImage(from, 0, 0, c.width, c.height); if (FILT && px) x.filter = 'none'; };   // each step halves the size (a box filter); the small canvases are then gaussian-blurred, which is cheap
+      bl(glowA, glowACtx, wordC, 0); bl(glowB, glowBCtx, glowA, 1.4); bl(glowC, glowCtx, glowB, 2);
       const ga = smooth(0.9, 2.0, T); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true;
-      ctx.globalAlpha = 0.4 * ga; ctx.drawImage(glowC, wb.x - 10 * S, wb.y - 10 * S, wb.w + 20 * S, wb.h + 20 * S);
-      ctx.globalAlpha = 0.22 * ga; ctx.drawImage(glowB, wb.x - 4 * S, wb.y - 4 * S, wb.w + 8 * S, wb.h + 8 * S);
+      ctx.globalAlpha = 0.34 * ga; ctx.drawImage(glowC, wb.x - 10 * S, wb.y - 10 * S, wb.w + 20 * S, wb.h + 20 * S);
+      ctx.globalAlpha = 0.3 * ga; ctx.drawImage(glowB, wb.x - 3 * S, wb.y - 3 * S, wb.w + 6 * S, wb.h + 6 * S);
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(wordC, wb.x, wb.y);
 
