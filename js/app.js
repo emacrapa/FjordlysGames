@@ -56,7 +56,7 @@ const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isInters
 $$('.reveal').forEach((el) => io.observe(el));
 
 /* ── hero: the boot animation, over a different Norwegian fjord each visit ──
-   Performance: the picture renders at a reduced resolution (capped at ~1280 px wide, lower on weak devices) and is stretched by the browser; the logo
+   Performance: the picture renders at a reduced resolution (capped at ~1600 px wide, lower on weak devices) and is stretched by the browser; the logo
    letters live on a second, crisp canvas. If frames still come slowly the page lowers the resolution further by itself, and it stops drawing whenever
    the hero is off screen or the tab is hidden. */
 (() => {
@@ -70,7 +70,7 @@ $$('.reveal').forEach((el) => io.observe(el));
   let quality = weak ? 0.7 : 1, cw = 0, ch = 0;
   const fit = () => {
     cw = hero.clientWidth; ch = hero.clientHeight;
-    const k = Math.min(quality, 1280 / cw);                       // never render wider than ~1280 px
+    const k = Math.min(quality, 1600 / cw);                       // never render wider than ~1600 px
     art.resize(cw * k, ch * k, { css: { w: cw, h: ch }, dpr: devicePixelRatio || 1 });
   };
   fit(); let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) art.render(20, {}); }, 200); });

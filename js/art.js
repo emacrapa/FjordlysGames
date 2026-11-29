@@ -40,33 +40,33 @@
   /* near-wall profiles: x 0..1 across the picture, height as a fraction of the picture height above the waterline.
      L = left wall (x < .5), R = right wall, c = height of the open middle, crag = roughness. */
   const FJORDS = [
-    { name: 'Geirangerfjord', snow: 0.25, falls: [0.095, 0.11, 0.125, 0.14, 0.155, 0.17, 0.185],   // the Seven Sisters come down the left wall
-      L: [[0, 0.52], [0.03, 0.53], [0.06, 0.5], [0.075, 0.45], [0.09, 0.47], [0.105, 0.4], [0.12, 0.34], [0.13, 0.36], [0.15, 0.27], [0.17, 0.22], [0.19, 0.15], [0.215, 0.1], [0.24, 0.05], [0.27, 0.02], [0.31, 0.005]],
-      R: [[0.69, 0.005], [0.73, 0.02], [0.76, 0.05], [0.79, 0.09], [0.81, 0.15], [0.83, 0.14], [0.85, 0.22], [0.88, 0.3], [0.9, 0.28], [0.93, 0.4], [0.96, 0.46], [1, 0.45]] },
+    { name: 'Geirangerfjord', snow: 0.2, falls: [0.105, 0.12, 0.135, 0.15, 0.165, 0.18, 0.195],   // steep, rounded walls; the Seven Sisters fall down the left one
+      L: [[0, 0.5], [0.05, 0.52], [0.09, 0.5], [0.12, 0.43], [0.15, 0.33], [0.18, 0.22], [0.215, 0.12], [0.25, 0.055], [0.29, 0.02], [0.32, 0.005]],
+      R: [[0.68, 0.005], [0.72, 0.03], [0.76, 0.09], [0.8, 0.19], [0.84, 0.3], [0.88, 0.38], [0.92, 0.43], [0.96, 0.46], [1, 0.46]] },
     { name: 'Lysefjord', snow: 0,                                                                  // the flat table of Preikestolen on the left, the sheer wall of Kjerag on the right
-      L: [[0, 0.5], [0.05, 0.51], [0.09, 0.49], [0.12, 0.5], [0.13, 0.5], [0.134, 0.47], [0.138, 0.2], [0.145, 0.12], [0.17, 0.09], [0.2, 0.05], [0.24, 0.02], [0.3, 0.005]],
-      R: [[0.7, 0.005], [0.76, 0.03], [0.8, 0.06], [0.82, 0.09], [0.826, 0.4], [0.84, 0.45], [0.88, 0.46], [0.9, 0.435], [0.91, 0.465], [0.95, 0.46], [1, 0.48]] },
-    { name: 'Nærøyfjord', snow: 0.85, falls: [0.16, 0.19, 0.215],                                    // very tall, very narrow, snow on the tops
-      L: [[0, 0.66], [0.04, 0.68], [0.08, 0.62], [0.1, 0.64], [0.13, 0.55], [0.15, 0.44], [0.17, 0.36], [0.19, 0.25], [0.21, 0.14], [0.235, 0.07], [0.27, 0.02], [0.31, 0.005]],
-      R: [[0.69, 0.005], [0.73, 0.03], [0.765, 0.08], [0.79, 0.17], [0.815, 0.3], [0.84, 0.42], [0.87, 0.56], [0.9, 0.6], [0.94, 0.67], [1, 0.64]] },
+      L: [[0, 0.46], [0.06, 0.47], [0.1, 0.48], [0.125, 0.485], [0.14, 0.46], [0.15, 0.34], [0.162, 0.22], [0.18, 0.14], [0.21, 0.08], [0.25, 0.035], [0.3, 0.005]],
+      R: [[0.7, 0.005], [0.74, 0.03], [0.78, 0.07], [0.81, 0.13], [0.825, 0.26], [0.835, 0.4], [0.85, 0.45], [0.9, 0.47], [0.95, 0.46], [1, 0.48]] },
+    { name: 'Nærøyfjord', snow: 0.8, falls: [0.17, 0.2, 0.225],                                  // very tall, very narrow, snow on the tops
+      L: [[0, 0.6], [0.05, 0.62], [0.09, 0.6], [0.12, 0.54], [0.145, 0.45], [0.165, 0.36], [0.19, 0.25], [0.215, 0.15], [0.24, 0.08], [0.275, 0.025], [0.31, 0.005]],
+      R: [[0.69, 0.005], [0.725, 0.03], [0.76, 0.08], [0.79, 0.17], [0.815, 0.28], [0.84, 0.39], [0.87, 0.48], [0.91, 0.55], [0.95, 0.6], [1, 0.58]] },
     { name: 'Sognefjord', snow: 0.35, dome: { x: 0.34, w: 0.14, h: 0.13 },                           // wide, long, with the Jostedalsbreen ice far away
       L: [[0, 0.34], [0.06, 0.36], [0.12, 0.33], [0.18, 0.26], [0.24, 0.17], [0.3, 0.09], [0.36, 0.035], [0.41, 0.005]],
       R: [[0.59, 0.005], [0.65, 0.04], [0.71, 0.1], [0.77, 0.16], [0.83, 0.22], [0.89, 0.29], [0.95, 0.33], [1, 0.32]] },
     { name: 'Hardangerfjord', snow: 0.3, dome: { x: 0.68, w: 0.16, h: 0.2 },            // soft hills and the Folgefonna glacier behind
       L: [[0, 0.28], [0.06, 0.29], [0.12, 0.26], [0.18, 0.2], [0.24, 0.13], [0.3, 0.07], [0.36, 0.025], [0.42, 0.005]],
       R: [[0.58, 0.005], [0.64, 0.02], [0.7, 0.06], [0.78, 0.13], [0.86, 0.2], [0.93, 0.24], [1, 0.22]] },
-    { name: 'Romsdalsfjord', snow: 0.55,                                                        // massive steep walls, the pyramid of Romsdalshorn standing out of the left ridge
-      L: [[0, 0.46], [0.04, 0.5], [0.08, 0.52], [0.1, 0.5], [0.115, 0.56], [0.123, 0.6], [0.131, 0.56], [0.15, 0.47], [0.18, 0.36], [0.21, 0.25], [0.25, 0.12], [0.29, 0.05], [0.33, 0.005]],
-      R: [[0.67, 0.005], [0.71, 0.04], [0.75, 0.1], [0.79, 0.18], [0.83, 0.27], [0.87, 0.36], [0.91, 0.43], [0.95, 0.47], [1, 0.5]] },
-    { name: 'Lyngenfjord', snow: 0.85,                                                            // the Lyngen Alps: big glaciated massifs with one or two pointed summits
-      L: [[0, 0.5], [0.04, 0.55], [0.075, 0.62], [0.095, 0.6], [0.12, 0.5], [0.16, 0.4], [0.2, 0.28], [0.24, 0.16], [0.28, 0.07], [0.33, 0.005]],
-      R: [[0.67, 0.005], [0.72, 0.06], [0.77, 0.18], [0.81, 0.3], [0.85, 0.42], [0.89, 0.52], [0.925, 0.58], [0.95, 0.55], [1, 0.5]] },
+    { name: 'Romsdalsfjord', snow: 0.5,                                                        // steep walls; the pyramid of Romsdalshorn on the left skyline
+      L: [[0, 0.42], [0.05, 0.45], [0.09, 0.48], [0.11, 0.505], [0.125, 0.545], [0.14, 0.515], [0.165, 0.44], [0.2, 0.33], [0.235, 0.22], [0.27, 0.12], [0.31, 0.05], [0.34, 0.005]],
+      R: [[0.66, 0.005], [0.7, 0.04], [0.74, 0.1], [0.78, 0.18], [0.82, 0.27], [0.86, 0.36], [0.9, 0.43], [0.95, 0.47], [1, 0.49]] },
+    { name: 'Lyngenfjord', snow: 0.8,                                                            // the Lyngen Alps: glaciated massifs with a few pointed summits
+      L: [[0, 0.5], [0.04, 0.55], [0.075, 0.6], [0.1, 0.56], [0.13, 0.5], [0.17, 0.41], [0.21, 0.3], [0.25, 0.19], [0.29, 0.09], [0.33, 0.03], [0.36, 0.005]],
+      R: [[0.64, 0.005], [0.69, 0.04], [0.74, 0.13], [0.78, 0.25], [0.82, 0.37], [0.86, 0.46], [0.9, 0.53], [0.93, 0.56], [0.96, 0.54], [1, 0.5]] },
     { name: 'Trollfjord', snow: 0.3,                                                              // a narrow gorge between two steep, domed walls (Lofoten and Vesterålen)
       L: [[0, 0.44], [0.05, 0.46], [0.09, 0.47], [0.12, 0.43], [0.14, 0.36], [0.165, 0.27], [0.2, 0.16], [0.24, 0.08], [0.28, 0.03], [0.32, 0.005]],
       R: [[0.68, 0.005], [0.7, 0.04], [0.73, 0.12], [0.76, 0.24], [0.79, 0.34], [0.83, 0.4], [0.88, 0.43], [0.93, 0.45], [1, 0.44]] },
-    { name: 'Tysfjord', snow: 0.4,                                                                // Stetind, the granite obelisk, rising from lower mountains
-      L: [[0, 0.3], [0.06, 0.32], [0.12, 0.3], [0.18, 0.22], [0.23, 0.12], [0.27, 0.05], [0.31, 0.005]],
-      R: [[0.67, 0.005], [0.71, 0.04], [0.735, 0.09], [0.755, 0.17], [0.768, 0.3], [0.772, 0.46], [0.782, 0.515], [0.815, 0.52], [0.83, 0.47], [0.838, 0.32], [0.86, 0.22], [0.9, 0.18], [1, 0.16]] },
+    { name: 'Tysfjord', snow: 0.35,                                                                // Stetind, the blunt granite tower, standing on a long mountain wall
+      L: [[0, 0.32], [0.06, 0.34], [0.12, 0.32], [0.18, 0.25], [0.23, 0.15], [0.27, 0.07], [0.31, 0.02], [0.34, 0.005]],
+      R: [[0.67, 0.005], [0.71, 0.035], [0.745, 0.09], [0.77, 0.17], [0.79, 0.26], [0.805, 0.33], [0.82, 0.375], [0.845, 0.385], [0.865, 0.37], [0.88, 0.32], [0.9, 0.25], [0.93, 0.21], [1, 0.2]] },
   ];
 
   /* 1-D value noise, ridged octaves → natural mountain silhouettes */
@@ -74,7 +74,7 @@
 
   /* Performance notes (this runs at 30 fps on phones too):
      - no ctx.filter / shadowBlur anywhere: softness comes from drawing small canvases scaled up (bilinear) — the GPU does it for free;
-     - the aurora is computed on a tiny grid; the drape behind the name on a quarter-resolution canvas;
+     - the aurora sky is a fragment shader (full resolution, GPU); without WebGL a coarse CPU grid is used. The drape's soft body is painted small and lifted in two steps, the glow is a halving chain;
      - the mirror image of the sky is refreshed every third frame, the ripples move every frame;
      - the logo letters, the spark and GAMES are drawn a second time on a small crisp overlay canvas (native resolution), so the rest can render at lower resolution;
      - the page lowers the render resolution by itself when frames get slow (see app.js). */
@@ -83,7 +83,8 @@
     const ctx = canvas.getContext('2d', { alpha: false });
     const fgx = fg ? fg.getContext('2d') : null;
     let W = 0, H = 0, yH = 0, S = 1, wordX = 0, wordBase = 0, wordScale = 1, frameN = 0, reflDirty = true;
-    let aur, aurCtx, aurImg, AW = 0, AH = 0, stars = [], mount = [], mcomp, mcCtx, mcKey = "", skyGrad, refl, reflCtx, wordC, wordCtx, glowC, glowCtx, curC, curCtx, vig = null;
+    let aur, aurCtx, aurImg, AW = 0, AH = 0, stars = [], mount = [], mcomp, mcCtx, mcKey = "", skyGrad, refl, reflCtx, wordC, wordCtx, glowA, glowACtx, glowB, glowBCtx, glowC, glowCtx, curC, curCtx, hlfC, hlfCtx, vig = null;
+    let gl = null, glc = null, glU = null;
     let cYc, cInvL, cRay, cBoost, wb = { x: 0, y: 0, w: 1, h: 1 }, games = { gs: 1, x: 0, y: 0 }, fr = null, fgScale = 1, offline = true;
     const mk = (cw, ch) => { const c = document.createElement('canvas'); c.width = Math.max(1, cw); c.height = Math.max(1, ch); return [c, c.getContext('2d')]; };
 
@@ -98,7 +99,13 @@
         { role: 'wall', k: 0.75, hs: 0.75, top: '#102743', bot: '#08121f', glow: 0.3, mist: 0.32, snowK: 1 },
         { role: 'wall', k: 1, hs: 1, top: '#060d19', bot: '#03060d', glow: 0.14, mist: 0.1, snowK: 1 },
       ];
-      const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p, i, arr) => [p[0], p[1]]));
+      const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p) => [p[0], p[1]]));
+      const N = 512, base = new Float32Array(N + 1); for (let i = 0; i <= N; i++) base[i] = prof(i / N);
+      const blur = (r) => { const o = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { let s = 0; for (let j = i - r; j <= i + r; j++) s += base[Math.min(N, Math.max(0, j))]; o[i] = s / (2 * r + 1); } return o; };
+      const soft = [null, blur(34), blur(18), base];
+      const summits = (li) => { const r = rng(seed * 131 + li * 7919 + fjordIx * 31 + 5), o = []; for (let s = 0; s < 2; s++) { const cnt = 1 + (r() < 0.55 ? 1 : 0); for (let q = 0; q < cnt; q++) o.push({ c: s ? 0.6 + r() * 0.36 : 0.04 + r() * 0.36, w: 0.022 + r() * 0.04, a: 0.06 + r() * 0.1 }); } return o; };
+      const SH = [0, 0.04, -0.03, 0];
+      const sm = [null, summits(1), summits(2), null];
       layers.forEach((d, li) => {
         const n = noise1(seed * 31 + li * 977), c = document.createElement('canvas'); c.width = W + M * 2; c.height = Math.ceil(yH) + 2;
         const g = c.getContext('2d'), ridge = new Float32Array(c.width); let minY = yH;
@@ -107,8 +114,14 @@
           if (d.role === 'dist') {                       // the far end of the fjord: low pale mountains, plus a glacier dome if there is one
             h = 0.012 + 0.03 * (0.5 * n(u * 7 + 3) + 0.5 * n(u * 19 + 1)) + (F.dome ? F.dome.h * Math.exp(-Math.pow((u - F.dome.x) / F.dome.w, 2)) * (0.85 + 0.15 * n(u * 30)) : 0);
           } else {
-            const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5) / d.k));
-            h = prof(src) * d.hs; if (h > 0.012) h += (n(u * 41 + li * 3.1) - 0.5) * 0.005 * d.hs + (n(u * 9 + li * 2.3) - 0.5) * 0.012 * d.hs;
+            const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5 + SH[li]) / d.k));
+            if (li === 3) h = prof(src);
+            else {
+              const fi = src * N, i0 = Math.min(N - 1, fi | 0), e = soft[li][i0] + (soft[li][i0 + 1] - soft[li][i0]) * (fi - i0);
+              h = e * (1 + 0.32 * (n(u * 4.4 + li * 7.7) - 0.5));
+              for (const b of sm[li]) h += b.a * Math.exp(-Math.pow(Math.abs(u - b.c) / b.w, 1.4)) * smooth(0.05, 0.16, e);
+            }
+            h *= d.hs; if (h > 0.012) h += (n(u * 41 + li * 3.1) - 0.5) * 0.005 * d.hs + (n(u * 9 + li * 2.3) - 0.5) * 0.012 * d.hs;
             h = Math.max(0.002, h);
           }
           ridge[x] = yH - H * h; if (ridge[x] < minY) minY = ridge[x];
@@ -131,7 +144,7 @@
           if (sn > 0.02) {
             g.beginPath(); g.moveTo(0, ridge[0]);
             for (let x = 0; x < c.width; x += 2) g.lineTo(x, ridge[x]);
-            for (let x = c.width - 1; x >= 0; x -= 2) { const hg = yH - ridge[x], dep = Math.max(0, hg - H * 0.14 * d.hs) * sn * (0.1 + 0.2 * n(x * 0.045 + li * 4)); g.lineTo(x, ridge[x] + dep); }
+            for (let x = c.width - 1; x >= 0; x -= 2) { const hg = yH - ridge[x], dep = Math.max(0, hg - H * 0.14 * d.hs) * sn * (0.1 + 0.2 * n(x * 0.02 + li * 4)); g.lineTo(x, ridge[x] + dep); }
             g.closePath(); g.fillStyle = `rgba(214,232,246,${0.14 + 0.24 * sn})`; g.fill();
           }
         }
@@ -164,8 +177,8 @@
     function resize(w, h, o = {}) {
       W = canvas.width = Math.max(2, Math.round(w)); H = canvas.height = Math.max(2, Math.round(h)); S = H / 1080; offline = !fg;
       yH = H * (layout === 'splash' ? 0.79 : 0.78);
-      AW = Math.ceil(W / 5); AH = Math.max(24, Math.ceil(yH / 8)); [aur, aurCtx] = mk(AW, AH); aurImg = aurCtx.createImageData(AW, AH);
-      cYc = [0, 1, 2].map(() => new Float32Array(AW)); cInvL = [0, 1, 2].map(() => new Float32Array(AW)); cRay = [0, 1, 2].map(() => new Float32Array(AW)); cBoost = new Float32Array(AW);
+      if (!glc) initGL();
+      if (gl) { glc.width = W; glc.height = Math.ceil(yH); } else buildGrid();
       [mcomp, mcCtx] = mk(W, Math.ceil(yH)); mcKey = ""; [refl, reflCtx] = mk(W, Math.ceil(H - yH));
       skyGrad = ctx.createLinearGradient(0, 0, 0, yH); skyGrad.addColorStop(0, "#020409"); skyGrad.addColorStop(0.55, "#060d1c"); skyGrad.addColorStop(1, "#0e2340");
       const r = rng(seed); stars = Array.from({ length: Math.round((W * yH) / 5200) }, () => ({ x: r() * W, y: r() * yH * 0.85, r: (0.4 + r() * 1.1) * Math.max(0.8, S), p: r() * TAU, s: 0.4 + r() * 1.6 }));
@@ -175,7 +188,8 @@
       const sc = wordScale;
       wb.x = Math.max(0, Math.floor(wordX - 0.12 * ww)); wb.y = Math.max(0, Math.floor(wordBase - 165 * sc));
       wb.w = Math.min(W - wb.x, Math.ceil(ww * 1.24)); wb.h = Math.min(H - wb.y, Math.ceil(220 * sc));
-      [wordC, wordCtx] = mk(wb.w, wb.h); [glowC, glowCtx] = mk(Math.ceil(wb.w / 5), Math.ceil(wb.h / 5)); [curC, curCtx] = mk(Math.ceil(wb.w / 4), Math.ceil(wb.h / 4));
+      [wordC, wordCtx] = mk(wb.w, wb.h); [glowA, glowACtx] = mk(Math.ceil(wb.w / 2), Math.ceil(wb.h / 2)); [glowB, glowBCtx] = mk(Math.ceil(wb.w / 4), Math.ceil(wb.h / 4)); [glowC, glowCtx] = mk(Math.ceil(wb.w / 8), Math.ceil(wb.h / 8));
+      [curC, curCtx] = mk(Math.ceil(wb.w / 4), Math.ceil(wb.h / 4)); [hlfC, hlfCtx] = mk(Math.ceil(wb.w / 2), Math.ceil(wb.h / 2));
       const gsc = (ww * 0.3) / FJ.games.width; games = { gs: gsc, x: wordX + (ww - FJ.games.width * gsc) / 2, y: layout === 'splash' ? yH + H * 0.125 : yH + H * 0.115 };
       if (offline) { const [vc, vx] = mk(W, H); const vg = vx.createRadialGradient(W / 2, H * 0.5, H * 0.35, W / 2, H * 0.5, Math.hypot(W, H) * 0.62); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.5)'); vx.fillStyle = vg; vx.fillRect(0, 0, W, H); vig = vc; } else vig = null;
       if (fgx) {                                                    // crisp overlay: the word and GAMES at native resolution
@@ -187,7 +201,64 @@
       reflDirty = true;
     }
 
-    /* aurora sky: three curtains on a tiny grid (per-column terms computed once); drawn scaled up, the smoothing does the blur */
+    /* aurora sky, on the GPU: one fragment shader at the full render resolution (same curtains as the CPU version below, which is the fallback when WebGL is missing) */
+    const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 uR; uniform float uT, uAmp, uMx, uMy; uniform sampler2D uLut;
+vec4 cur(float x, float y, float y0, float a, float w1, float w2, float L, float v, float ph, float row, float pb) {
+  float yc = y0 + a * sin(x * w1 + uT * 0.21 + ph) * 0.5 + a * 0.35 * sin(x * w2 - uT * 0.33 + ph * 2.0);
+  float invL = 1.0 / (L * (0.8 + 0.3 * sin(x * 7.0 + uT * 0.25 + ph)));
+  float ray = 0.3 + 0.7 * (0.55 + 0.45 * (0.5 + 0.5 * sin(x * 95.0 + 2.4 * sin(x * 6.5 + uT * 0.35 + ph) + uT * 0.45)));
+  float vv = 0.0, s = 0.0;
+  if (y <= yc) { s = (yc - y) * invL; if (s < 1.0) { float q = 1.0 - s; vv = q * sqrt(q) * ray * (0.45 + 0.55 * min(1.0, s * 12.0)); } }
+  else { float q = (y - yc) * 14.0; if (q < 5.0) vv = exp(-q * 1.1) * 0.45; }
+  if (vv > 0.004) { vv *= v * uAmp * pb; vec3 c = texture2D(uLut, vec2((min(1.0, s * 1.05) * 255.0 + 0.5) / 256.0, (row + 0.5) / 2.0)).rgb; return vec4(c * vv, vv); }
+  return vec4(0.0);
+}
+void main() {
+  float x = gl_FragCoord.x / uR.x, y = 1.0 - gl_FragCoord.y / uR.y;
+  float dx = (x - uMx) / 0.2, dy = (y - uMy) / 0.3;
+  float pb = 1.0 + 0.5 * exp(-dx * dx) * exp(-dy * dy);
+  vec4 s = cur(x, y, 0.40, 0.22, 5.3, 11.7, 0.52, 1.0, 0.0, 0.0, pb) + cur(x, y, 0.27, 0.20, 4.1, 9.3, 0.40, 0.9, 2.3, 1.0, pb) + cur(x, y, 0.52, 0.18, 6.2, 13.1, 0.36, 0.7, 4.1, 0.0, pb);
+  float m = s.a > 0.0 ? 1.0 / max(s.a, 1.0) : 0.0, al = min(s.a * 0.7, 1.0);
+  gl_FragColor = vec4(s.rgb * m * al, al);
+}`;
+    function initGL() {
+      try {
+        glc = document.createElement('canvas');
+        const g = glc.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+        if (!g) return;
+        const sh = (type, src) => { const s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); if (!g.getShaderParameter(s, g.COMPILE_STATUS)) throw new Error('shader'); return s; };
+        const pr = g.createProgram(); g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); g.attachShader(pr, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(pr);
+        if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error('link');
+        g.useProgram(pr);
+        const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+        const loc = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+        const tex = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, tex);
+        const data = new Uint8Array(256 * 2 * 3); data.set(LUT_G, 0); data.set(LUT_V, 256 * 3);
+        g.pixelStorei(g.UNPACK_ALIGNMENT, 1); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, 256, 2, 0, g.RGB, g.UNSIGNED_BYTE, data);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+        glU = { R: g.getUniformLocation(pr, 'uR'), T: g.getUniformLocation(pr, 'uT'), A: g.getUniformLocation(pr, 'uAmp'), X: g.getUniformLocation(pr, 'uMx'), Y: g.getUniformLocation(pr, 'uMy') };
+        g.uniform1i(g.getUniformLocation(pr, 'uLut'), 0);
+        glc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; buildGrid(); });
+        gl = g;
+      } catch (e) { gl = null; }
+    }
+    function glAurora(t, amp, mx, my) {
+      gl.viewport(0, 0, glc.width, glc.height);
+      gl.uniform2f(glU.R, glc.width, glc.height); gl.uniform1f(glU.T, t); gl.uniform1f(glU.A, amp); gl.uniform1f(glU.X, mx == null ? -10 : mx); gl.uniform1f(glU.Y, my == null ? -10 : my);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    /* CPU fallback: the same curtains on a coarse grid, drawn scaled up (finer for stills and the video) */
+    function buildGrid() {
+      AW = Math.ceil(W / (offline ? 2 : 3)); AH = Math.max(24, Math.ceil(yH / (offline ? 2 : 5))); [aur, aurCtx] = mk(AW, AH); aurImg = aurCtx.createImageData(AW, AH);
+      cYc = [0, 1, 2].map(() => new Float32Array(AW)); cInvL = [0, 1, 2].map(() => new Float32Array(AW)); cRay = [0, 1, 2].map(() => new Float32Array(AW)); cBoost = new Float32Array(AW);
+    }
+    /* aurora sky, CPU version: three curtains on a grid (per-column terms computed once) */
     const CURT = [
       { y0: 0.40, a: 0.22, w1: 5.3, w2: 11.7, L: 0.52, v: 1, G: LUT_G, ph: 0 },
       { y0: 0.27, a: 0.2, w1: 4.1, w2: 9.3, L: 0.40, v: 0.9, G: LUT_V, ph: 2.3 },
@@ -246,10 +317,11 @@
       g.fillStyle = skyGrad; g.fillRect(0, 0, W, yH);
       g.fillStyle = '#e8f1ff'; const sa = 0.9 * clamp(amp * 1.4);
       for (const s of stars) { g.globalAlpha = (0.35 + 0.65 * Math.abs(Math.sin(t * s.s + s.p))) * sa; g.fillRect(s.x, s.y, s.r, s.r); }
-      paintAurora(t, amp, mx, my);
+      let src;
+      if (gl) { glAurora(t, amp, mx, my); src = glc; } else { paintAurora(t, amp, mx, my); src = aur; }
       g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
-      g.globalAlpha = 0.9; g.drawImage(aur, 0, 0, W, yH);
-      if (!fast) { g.globalAlpha = 0.32; g.drawImage(aur, -W * 0.03, -yH * 0.05, W * 1.06, yH * 1.1); }                 // a wider, fainter copy: the haze (skipped when the page is in fast mode)
+      g.globalAlpha = 0.9; g.drawImage(src, 0, 0, W, yH);
+      if (!fast) { g.globalAlpha = 0.3; g.drawImage(src, -W * 0.03, -yH * 0.05, W * 1.06, yH * 1.1); }                 // a wider, fainter copy: the haze (skipped when the page is in fast mode)
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       const hg = g.createLinearGradient(0, yH - 140 * S, 0, yH); hg.addColorStop(0, 'rgba(60,180,190,0)'); hg.addColorStop(1, `rgba(60,170,190,${0.16 * amp})`); g.fillStyle = hg; g.fillRect(0, yH - 140 * S, W, 140 * S);
       const key = par ? par.map((v) => Math.round(v)).join(',') : '0';
@@ -257,11 +329,10 @@
       g.drawImage(mcomp, 0, 0);
     }
 
-    /* the aurora drape behind the name, on a quarter-resolution canvas (so no blur is needed): one soft body with a wavy lower edge plus fine striations
-       (same formulas as tools/lettering.mjs). It rises behind the pen: at every x it appears just as the letter there is being written. */
-    function paintCurtain(t, T, live) {
-      const g = curCtx, Wd = FJ.width, sc = wordScale, k = 0.25, ph = t * 0.12, bot = [], tp = [], rv = [];
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, curC.width, curC.height);
+    /* the aurora drape behind the name: one soft body with a wavy lower edge plus fine striations (same formulas as tools/lettering.mjs).
+       The body is painted small and lifted in two bilinear steps (soft, no blur filter); striations are drawn crisp. It rises behind the pen: at every x it appears just as the letter there is being written. */
+    function paintCurtain(g, t, T, live) {
+      const Wd = FJ.width, sc = wordScale, ph = t * 0.12, bot = [], tp = [], rv = [];
       let any = 0;
       for (let x = 6; x <= Wd - 6; x += 4) {
         const by = 34 + 9 * Math.sin(x * 0.03 + 1 + ph) + 4 * Math.sin(x * 0.071 + 2 + ph * 1.3), tpr = smooth(6, 90, x) * smooth(Wd - 6, Wd - 90, x);
@@ -269,16 +340,20 @@
         const h = (30 + 30 * (0.5 + 0.5 * Math.sin(x * 0.021 + 0.4 + ph * 0.8)) * (0.72 + 0.28 * Math.sin(x * 0.057 + 2 + ph))) * tpr * r;
         bot.push([x, by]); tp.push([x, by - h]); rv.push(r);
       }
-      curOn = any > 0; if (!curOn) return;
-      g.setTransform(sc * k, 0, 0, sc * k, (wordX - wb.x) * k, (wordBase - 100 * sc - wb.y) * k);
-      const gr = g.createLinearGradient(0, 46, 0, -56); gr.addColorStop(0, '#9dffd8'); gr.addColorStop(0.45, '#46e0b8'); gr.addColorStop(0.8, '#8d7bff'); gr.addColorStop(1, 'rgba(141,123,255,0)');
-      g.globalAlpha = 0.85; g.fillStyle = gr; g.beginPath(); tp.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath(); g.fill();
-      for (let x = 10; x < Wd - 10; x += 3.1) { const i = Math.min(tp.length - 1, Math.round((x - 6) / 4)); g.globalAlpha = (0.05 + 0.14 * Math.abs(Math.sin(x * 1.7) * Math.cos(x * 0.37))) * 3.2 * rv[i]; g.fillRect(x, tp[i][1], 1.6, bot[i][1] - tp[i][1]); }
-      g.strokeStyle = '#c4ffe9'; g.lineWidth = 3; g.lineJoin = 'round';
-      for (let i = 1; i < bot.length; i++) { g.globalAlpha = 0.7 * Math.min(rv[i], rv[i - 1]); if (g.globalAlpha > 0.01) { g.beginPath(); g.moveTo(bot[i - 1][0], bot[i - 1][1]); g.lineTo(bot[i][0], bot[i][1]); g.stroke(); } }
+      if (any <= 0) return;
+      const ox = wordX - wb.x, oy = wordBase - 100 * sc - wb.y, grad = (c) => { const gr = c.createLinearGradient(0, 46, 0, -56); gr.addColorStop(0, '#9dffd8'); gr.addColorStop(0.45, '#46e0b8'); gr.addColorStop(0.8, '#8d7bff'); gr.addColorStop(1, 'rgba(141,123,255,0)'); return gr; };
+      const b = curCtx, k4 = 0.25; b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, curC.width, curC.height); b.setTransform(sc * k4, 0, 0, sc * k4, ox * k4, oy * k4);
+      b.globalAlpha = 0.85; b.fillStyle = grad(b); b.beginPath(); tp.forEach(([x, y], i) => (i ? b.lineTo(x, y) : b.moveTo(x, y))); for (let i = bot.length - 1; i >= 0; i--) b.lineTo(bot[i][0], bot[i][1]); b.closePath(); b.fill(); b.globalAlpha = 1;
+      const h = hlfCtx, k2 = 0.5; h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, hlfC.width, hlfC.height); h.imageSmoothingEnabled = true; h.drawImage(curC, 0, 0, hlfC.width, hlfC.height);
+      h.setTransform(sc * k2, 0, 0, sc * k2, ox * k2, oy * k2); h.strokeStyle = '#c4ffe9'; h.lineWidth = 3; h.lineJoin = 'round'; h.lineCap = 'round';
+      if (!live) { h.globalAlpha = 0.7; h.beginPath(); bot.forEach(([x, y], i) => (i ? h.lineTo(x, y) : h.moveTo(x, y))); h.stroke(); }
+      else for (let i = 1; i < bot.length; i++) { h.globalAlpha = 0.7 * Math.min(rv[i], rv[i - 1]); if (h.globalAlpha > 0.01) { h.beginPath(); h.moveTo(bot[i - 1][0], bot[i - 1][1]); h.lineTo(bot[i][0], bot[i][1]); h.stroke(); } }
+      h.globalAlpha = 1;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(hlfC, 0, 0, wb.w, wb.h);
+      g.setTransform(sc, 0, 0, sc, ox, oy); g.fillStyle = grad(g);
+      for (let x = 10; x < Wd - 10; x += 3.1) { const i = Math.min(tp.length - 1, Math.round((x - 6) / 4)); g.globalAlpha = (0.05 + 0.14 * Math.abs(Math.sin(x * 1.7) * Math.cos(x * 0.37))) * 3.2 * rv[i]; g.fillRect(x, tp[i][1], 1.7, bot[i][1] - tp[i][1]); }
       g.globalAlpha = 1;
     }
-    let curOn = false;
 
     /* the "o": a window onto the fjord — aurora in the sky, two cliffs, water that mirrors them */
     const WIN = { l: new Path2D(FJ.window.cliffL), r: new Path2D(FJ.window.cliffR), ridge: new Path2D(FJ.window.ridge) };
@@ -367,10 +442,9 @@
       const shine = intro == null ? ((t * 0.12) % 4 < 1 ? (t * 0.12) % 4 : -1) : (T > 4.4 && T < 5.4 ? (T - 4.4) / 1.0 : -1);
 
       /* the soft word layer: drape, letters, window, spark (also what the water mirrors and what glows) */
-      if (!fast || live || frameN % 2 === 0) paintCurtain(t, T, live);
       const sc = wordScale, g = wordCtx;
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, wb.w, wb.h);
-      if (curOn) { g.imageSmoothingEnabled = true; g.drawImage(curC, 0, 0, wb.w, wb.h); }
+      paintCurtain(g, t, T, live);
       g.setTransform(sc, 0, 0, sc, wordX - wb.x, wordBase - 100 * sc - wb.y);
       const pen = drawLetters(g, T, live, shine, true);
       windowScene(g, t, live ? smooth(STR.find((s) => s.ch === 'o').t1 - 0.05, STR.find((s) => s.ch === 'o').t1 + 0.5, T) : 1);
@@ -395,8 +469,10 @@
       const hl = ctx.createLinearGradient(0, 0, W, 0); hl.addColorStop(0, 'rgba(90,220,200,0)'); hl.addColorStop(0.5, `rgba(120,230,215,${0.3 * amp})`); hl.addColorStop(1, 'rgba(120,150,255,0)'); ctx.fillStyle = hl; ctx.fillRect(0, yH - 0.5, W, Math.max(1, S * 1.2));
 
       /* glow around the name: the word canvas shrunk and stretched back (cheap blur), added on top */
-      glowCtx.setTransform(1, 0, 0, 1, 0, 0); glowCtx.clearRect(0, 0, glowC.width, glowC.height); glowCtx.drawImage(wordC, 0, 0, glowC.width, glowC.height);
-      ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.5 * smooth(0.9, 2.0, T); ctx.drawImage(glowC, wb.x - 8 * S, wb.y - 8 * S, wb.w + 16 * S, wb.h + 16 * S);
+      for (const [c, x, from] of [[glowA, glowACtx, wordC], [glowB, glowBCtx, glowA], [glowC, glowCtx, glowB]]) { x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = true; x.clearRect(0, 0, c.width, c.height); x.drawImage(from, 0, 0, c.width, c.height); }   // each step halves the size: a proper box filter, then two soft lifts
+      const ga = smooth(0.9, 2.0, T); ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true;
+      ctx.globalAlpha = 0.4 * ga; ctx.drawImage(glowC, wb.x - 10 * S, wb.y - 10 * S, wb.w + 20 * S, wb.h + 20 * S);
+      ctx.globalAlpha = 0.22 * ga; ctx.drawImage(glowB, wb.x - 4 * S, wb.y - 4 * S, wb.w + 8 * S, wb.h + 8 * S);
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(wordC, wb.x, wb.y);
 
