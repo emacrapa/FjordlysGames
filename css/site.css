@@ -96,6 +96,17 @@ h3{font-size:1.5rem}
 .btn.primary{background:linear-gradient(110deg,#58F2B2,#6fd8e0 55%,#8f86ff);border-color:transparent;color:#03160f;box-shadow:0 10px 30px -12px rgba(88,242,178,.6)}
 .btn.primary:hover{box-shadow:0 14px 34px -10px rgba(110,200,255,.7)}
 
+/* sail */
+.sail-head{max-width:34em;margin-bottom:36px}
+.sail-head h2{font-size:clamp(2.2rem,5vw,3.6rem);margin-bottom:14px}
+.sail-stage{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(70,120,255,.35);line-height:0;background:#04070f}
+#sail-canvas{width:100%;height:clamp(300px,44vw,520px);display:block;touch-action:pan-y;cursor:none;outline-offset:-4px}
+.sail-hint{position:absolute;left:0;right:0;top:20px;text-align:center;font:600 .72rem var(--f-ui);letter-spacing:.3em;text-transform:uppercase;color:rgba(200,225,240,.7);line-height:1;transition:opacity .8s;pointer-events:none}
+.sail-hint.gone{opacity:0}
+.sail-name{position:absolute;left:20px;bottom:16px;font:600 .68rem var(--f-ui);letter-spacing:.26em;text-transform:uppercase;color:rgba(190,215,235,.7);line-height:1;pointer-events:none;opacity:0}
+.sail-name.show{animation:name 5s ease forwards}
+@keyframes name{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:.25}}
+
 /* contact */
 .mailrow{margin:30px 0 4px}
 .mail{font:600 clamp(1.25rem,3.2vw,1.9rem) var(--f-head);text-decoration:none;color:var(--snow);border-bottom:2px solid var(--green);padding-bottom:3px;word-break:break-all}

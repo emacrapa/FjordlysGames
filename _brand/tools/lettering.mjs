@@ -45,15 +45,23 @@ export function sparkD({ cx, cy, r }, k = 0.2) {
   return `M${n(cx)} ${n(cy - r)}L${n(cx + a)} ${n(cy - a)}L${n(cx + r)} ${n(cy)}L${n(cx + a)} ${n(cy + a)}L${n(cx)} ${n(cy + r)}L${n(cx - a)} ${n(cy + a)}L${n(cx - r)} ${n(cy)}L${n(cx - a)} ${n(cy - a)}Z`;
 }
 
-/** The aurora curtain behind the word: soft vertical rays hanging from a wavy lower edge. */
-export const CURTAIN = { top: -62, bottom: 44 };
-export function curtainRays() {
-  const out = [];
-  for (let x = 24; x < LAYOUT.width - 14; x += 7) {
-    const h = 30 + 32 * Math.abs(Math.sin(x * 0.045) * Math.cos(x * 0.013 + 1)), by = 34 + 9 * Math.sin(x * 0.03 + 1);
-    out.push({ x, y: +(by - h).toFixed(1), h: +h.toFixed(1), by: +by.toFixed(1), o: +(0.55 + 0.3 * Math.sin(x)).toFixed(2) });
+/** The aurora curtain behind the word: ONE continuous drape (a soft body with a wavy lower edge) plus very fine vertical striations.
+ *  Same formulas live in site/js/art.js (it animates them): keep the two in sync. */
+export const CURTAIN = { top: -56, bottom: 46 };
+const sstep = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+export function curtainShape(phase = 0) {
+  const Wd = LAYOUT.width, bot = [], top = [];
+  for (let x = 6; x <= Wd - 6; x += 4) {
+    const by = 34 + 9 * Math.sin(x * 0.03 + 1 + phase) + 4 * Math.sin(x * 0.071 + 2 + phase * 1.3);
+    const tp = sstep(6, 90, x) * sstep(Wd - 6, Wd - 90, x);
+    const h = (30 + 30 * (0.5 + 0.5 * Math.sin(x * 0.021 + 0.4 + phase * 0.8)) * (0.72 + 0.28 * Math.sin(x * 0.057 + 2 + phase))) * tp;
+    bot.push([x, +by.toFixed(1)]); top.push([x, +(by - h).toFixed(1)]);
   }
-  return out;
+  const f = (p) => p[0] + ' ' + p[1];
+  const d = 'M' + top.map(f).join('L') + 'L' + [...bot].reverse().map(f).join('L') + 'Z';
+  const stripes = [];
+  for (let x = 10; x < Wd - 10; x += 3.1) { const i = Math.min(top.length - 1, Math.round((x - 6) / 4)); stripes.push({ x: +x.toFixed(1), y1: top[i][1], y2: bot[i][1], o: +(0.05 + 0.14 * Math.abs(Math.sin(x * 1.7) * Math.cos(x * 0.37))).toFixed(2) }); }
+  return { d, top, bot, stripes };
 }
 
 /** The o is a window onto a fjord: sky and aurora, two cliffs forming the valley, water with reflections.
@@ -74,15 +82,19 @@ export const SHIP = {
   mast: 'M-.012 -.6H.012V-.04H-.012Z', yard: 'M-.3 -.52H.3V-.5H-.3Z',
   sail: 'M-.28 -.5Q0 -.44 .28 -.5L.25 -.15Q0 -.09 -.25 -.15Z', rig: 'M0 -.6L.52 -.22M0 -.6L-.52 -.16',
 };
-const shipSvg = (o = 1) => `<g opacity="${o}"><g fill="#050a16" stroke="#8fe9f0" stroke-width=".014" stroke-linejoin="round"><path d="${SHIP.hull}"/><path d="${SHIP.sail}" fill="#0b1830"/></g><path d="${SHIP.mast}" fill="#050a16"/><path d="${SHIP.yard}" fill="#050a16"/><path d="${SHIP.rig}" stroke="#050a16" stroke-width=".011" fill="none"/></g>`;
+const shipSvg = (o = 1) => `<g opacity="${o}" fill="#04080f"><path d="${SHIP.hull}"/><path d="${SHIP.sail}" fill="#101d33"/><path d="${SHIP.mast}"/><path d="${SHIP.yard}"/><path d="${SHIP.rig}" stroke="#04080f" stroke-width=".011" fill="none"/></g>`;
 const CL = CLIFF_L, CR = CLIFF_R;
 export function windowBody(cx, cy, r, p = 'w', { detail = 1 } = {}) {
-  let rays = '';
-  for (let i = 0; i < 11; i++) { const x = -0.9 + i * 0.18, h = 0.38 + 0.26 * Math.abs(Math.sin(i * 1.7)), by = -0.1 + 0.08 * Math.sin(i * 0.9); rays += `<rect x="${(x - 0.05).toFixed(3)}" y="${(by - h).toFixed(3)}" width=".1" height="${h.toFixed(3)}" fill="url(#${p}au)" opacity=".92"/>`; }
-  const stars = detail ? [[-.55, -.7], [.1, -.84], [.62, -.55], [-.2, -.5], [.85, -.2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".028" fill="#eaf3ff" opacity=".85"/>`).join('') : '';
+  const bY = (x) => -0.1 + 0.07 * Math.sin(x * 2.1), hY = (x) => 0.38 + 0.26 * (0.5 + 0.5 * Math.sin(x * 3.2 + 0.5));
+  const pts = []; for (let x = -1.05; x <= 1.05; x += 0.07) pts.push(+x.toFixed(2));
+  const body = 'M' + pts.map((x) => x + ' ' + (bY(x) - hY(x)).toFixed(3)).join('L') + 'L' + [...pts].reverse().map((x) => x + ' ' + bY(x).toFixed(3)).join('L') + 'Z';
+  let stripes = ''; for (let x = -0.98; x < 1; x += 0.045) stripes += `<rect x="${x.toFixed(3)}" y="${(bY(x) - hY(x)).toFixed(3)}" width=".014" height="${hY(x).toFixed(3)}" fill="url(#${p}au)" opacity="${(0.2 + 0.4 * Math.abs(Math.sin(x * 23))).toFixed(2)}"/>`;
+  const stars = detail ? [[-.62, -.72], [.55, -.74], [.78, -.35], [-.3, -.42], [-.85, -.3]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".022" fill="#eaf3ff" opacity=".8"/>`).join('') : '';
+  const star = `<g filter="url(#${p}b)"><path d="${sparkD({ cx: 0.1, cy: -0.55, r: 0.2 })}" fill="#fff" opacity=".9"/></g><path d="${sparkD({ cx: 0.1, cy: -0.55, r: detail ? 0.2 : 0.26 })}" fill="#fff"/>`;
   return `<g transform="translate(${cx} ${cy}) scale(${r})"><g clip-path="url(#${p}c)">
 <rect x="-1" y="-1" width="2" height="2" fill="url(#${p}sk)"/>${stars}
-<g filter="url(#${p}b)">${rays}</g><path d="M-1 -.02C-.7 -.12 -.4 .02 -.1 -.08S.6 -.1 1 -.04" fill="none" stroke="#c4ffe9" stroke-width=".07" filter="url(#${p}b)" opacity=".85"/>
+<g filter="url(#${p}b2)"><path d="${body}" fill="url(#${p}au)" opacity=".9"/></g><g filter="url(#${p}b)">${stripes}</g>
+<path d="M-1 -.02C-.7 -.12 -.4 .02 -.1 -.08S.6 -.1 1 -.04" fill="none" stroke="#c4ffe9" stroke-width=".06" filter="url(#${p}b)" opacity=".8"/>${star}
 <rect x="-1" y=".3" width="2" height=".8" fill="url(#${p}wt)"/>
 <g transform="translate(0 .6) scale(1 -1)" opacity=".5"><path d="${RIDGE}" fill="#16466a"/><path d="${CL}" fill="#050a16"/><path d="${CR}" fill="#050a16"/></g>
 <ellipse cx="0" cy=".52" rx=".4" ry=".07" fill="#46e0b8" opacity=".5" filter="url(#${p}b2)"/>${detail ? `<g transform="translate(.03 .3) scale(.62 -.62)" opacity=".55">${shipSvg(.5)}</g>` : ''}

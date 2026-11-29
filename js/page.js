@@ -5,5 +5,6 @@ document.querySelectorAll('[data-year]').forEach((s) => { s.textContent = new Da
 document.querySelectorAll('[data-legal]').forEach((s) => { s.textContent = CONFIG.legal ? ' ' + CONFIG.legal : ''; });
 document.querySelectorAll('[data-if-analytics]').forEach((el) => { el.hidden = !CONFIG.goatcounter; });
 document.querySelectorAll('[data-provider]').forEach((s) => { s.textContent = CONFIG.newsletterProvider || 'a third-party newsletter service'; });
-document.querySelectorAll('[data-steam]').forEach((a) => { if (CONFIG.steamUrl) a.href = CONFIG.steamUrl; });
-document.querySelectorAll('[data-steam-row]').forEach((el) => { el.hidden = !CONFIG.steamUrl; });
+const steam = CONFIG.steamUrl || (CONFIG.social.find((s) => s.name === 'Steam') || {}).url;
+document.querySelectorAll('[data-steam]').forEach((a) => { if (steam) a.href = steam; });
+document.querySelectorAll('[data-steam-row]').forEach((el) => { el.hidden = !steam; });

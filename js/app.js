@@ -1,5 +1,6 @@
 /* Fjordlys Games — site behaviour. Settings live in config.js. */
 import { CONFIG } from './config.js';
+import { initSail } from './sail.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -81,3 +82,6 @@ $$('.reveal').forEach((el) => io.observe(el));
   };
   requestAnimationFrame(frame);
 })();
+
+/* ── the boat that follows your light ── */
+initSail({ canvas: $('#sail-canvas'), nameEl: $('#sail-name'), hintEl: $('#sail-hint') });

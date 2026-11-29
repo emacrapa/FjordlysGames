@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LAYOUT, STROKES, SW, SPARK, sparkD, gamesD, curtainRays, CURTAIN, WINDOW, windowDefs, windowBody, CLIFF_L, CLIFF_R, RIDGE, SHIP } from './lettering.mjs';
+import { LAYOUT, STROKES, SW, SPARK, sparkD, gamesD, curtainShape, CURTAIN, WINDOW, windowDefs, windowBody, CLIFF_L, CLIFF_R, RIDGE, SHIP } from './lettering.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = join(root, '..');                 // the website repo root (this kit lives in site/_brand)
@@ -20,11 +20,14 @@ const svg = (vb, body, label = 'Fjordlys Games') => { const [x, y, w, h] = vb; r
 const letterGrad = (id, dark = false) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="142">${dark
   ? '<stop offset="0" stop-color="#0b1426"/><stop offset=".6" stop-color="#0d2236"/><stop offset="1" stop-color="#11505a"/>'
   : '<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3edff"/><stop offset="1" stop-color="#9ff0d6"/>'}</linearGradient>`;
-const curtainDefs = (dark = false) => `<linearGradient id="ca" x1="0" y1="1" x2="0" y2="0">${dark
+const curtainDefs = (dark = false) => `<linearGradient id="cs" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="-56">${dark
   ? '<stop offset="0" stop-color="#0fb27f"/><stop offset=".45" stop-color="#12998c"/><stop offset=".8" stop-color="#5a5be8"/><stop offset="1" stop-color="#5a5be8" stop-opacity="0"/>'
   : '<stop offset="0" stop-color="#9dffd8"/><stop offset=".45" stop-color="#46e0b8"/><stop offset=".8" stop-color="#8d7bff"/><stop offset="1" stop-color="#8d7bff" stop-opacity="0"/>'}</linearGradient>
-<filter id="cb1" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5"/></filter><filter id="cb2" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="1.6"/></filter>`;
-const curtain = (opacity = 1) => { const fr = curtainRays(); const fringe = `<path d="M${fr.map((q) => `${q.x + 2.7} ${q.by}`).join('L')}" fill="none" stroke="#c4ffe9" stroke-width="2.6" stroke-linejoin="round" opacity=".75"/>`; const r = curtainRays().map((r) => `<rect x="${r.x}" y="${r.y}" width="5.4" height="${r.h}" fill="url(#ca)" opacity="${r.o}"/>`).join(''); return `<g opacity="${opacity}"><g filter="url(#cb1)">${r}</g><g filter="url(#cb2)" opacity=".8">${r}</g><g filter="url(#cb2)">${fringe}</g></g>`; };
+<filter id="cb1" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="4.5"/></filter><filter id="cb2" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="1.4"/></filter><filter id="cb3" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation=".45"/></filter>`;
+const curtainSvg = (c, dark) => { const fringe = `<path d="M${c.bot.map((q) => q.join(' ')).join('L')}" fill="none" stroke="${dark ? '#0fb27f' : '#c4ffe9'}" stroke-width="2.4" stroke-linejoin="round" opacity=".7"/>`;
+  const st = c.stripes.map((q) => `<rect x="${q.x}" y="${q.y1}" width="1.3" height="${(q.y2 - q.y1).toFixed(1)}" fill="url(#cs)" opacity="${(q.o * 2.6).toFixed(2)}"/>`).join('');
+  return `<g filter="url(#cb1)"><path d="${c.d}" fill="url(#cs)" opacity=".8"/></g><g filter="url(#cb3)">${st}</g><g filter="url(#cb2)">${fringe}</g>`; };
+const curtain = (dark = false) => curtainSvg(curtainShape(0), dark);
 
 const strokesOf = (pred) => STROKES.filter(pred).map((s) => `<path d="${s.d}"/>`).join('');
 const ring = (stroke, halo) => `${halo ? `<g fill="none" stroke="${halo}" stroke-width="${SW + 6}" stroke-linecap="round" stroke-linejoin="round" opacity=".45">${strokesOf(() => true)}</g>` : ''}<g fill="none" stroke="${stroke}" stroke-width="${SW}" stroke-linecap="round" stroke-linejoin="round">${strokesOf((s) => s.ch !== 'o')}</g>`;
@@ -41,7 +44,7 @@ const files = {};
 const V = { light: { dark: false, spark: C.green, games: C.mist, halo: C.night }, dark: { dark: true, spark: '#0fb27f', games: C.slate, halo: '#ffffff' } };
 for (const [name, v] of Object.entries(V)) {
   const defs = `<defs>${letterGrad('tg', v.dark)}${curtainDefs(v.dark)}${windowDefs('w')}</defs>`;
-  const body = `${defs}${curtain()}${word('url(#tg)', { halo: v.halo, spark: v.spark })}`;
+  const body = `${defs}${curtain(v.dark)}${word('url(#tg)', { halo: v.halo, spark: v.spark })}`;
   files[`wordmark-${name}.svg`] = svg(WM_VB, body);
   files[`lockup-${name}.svg`] = svg(LK_VB, body + gamesPath(v.games));
 }
@@ -67,8 +70,9 @@ files['mark-mono-light.svg'] = svg([0, 0, 200, 200], monoMark(C.snow));
 files['mark-mono-dark.svg'] = svg([0, 0, 200, 200], monoMark(C.night));
 
 /* ───── animated lockup (web, SMIL): the curtain sways, the spark breathes ───── */
-const anim = curtainRays().map((r, i) => { const hs = [r.h, r.h * 1.3, r.h * 0.8, r.h].map((h) => h.toFixed(1)), ys = hs.map((h) => (r.by - h).toFixed(1)); const d = (4 + (i % 5)).toFixed(1); return `<rect x="${r.x}" width="5.4" fill="url(#ca)" opacity="${r.o}"><animate attributeName="height" values="${hs.join(';')}" dur="${d}s" repeatCount="indefinite"/><animate attributeName="y" values="${ys.join(';')}" dur="${d}s" repeatCount="indefinite"/></rect>`; }).join('');
-files['lockup-animated.svg'] = svg(LK_VB, `<defs>${letterGrad('tg')}${curtainDefs()}${windowDefs('w')}</defs><g filter="url(#cb1)">${anim}</g><g filter="url(#cb2)" opacity=".8">${anim}</g>${ring('url(#tg)', C.night)}${windowBody(WINDOW.cx, WINDOW.cy, WINDOW.r, 'w')}${oRing('url(#tg)')}<g transform="translate(${SPARK.cx} ${SPARK.cy})"><path d="${sparkD({ cx: 0, cy: 0, r: SPARK.r })}" fill="${C.green}"><animateTransform attributeName="transform" type="scale" values="1;.55;1.15;1" keyTimes="0;.4;.7;1" dur="3.2s" repeatCount="indefinite"/></path></g>${gamesPath(C.mist)}`);
+const PH = [0, 2.1, 4.2, 6.28].map((ph) => curtainShape(ph));
+const anim = `<g filter="url(#cb1)"><path fill="url(#cs)" opacity=".8"><animate attributeName="d" dur="9s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1;.4 0 .6 1" keyTimes="0;.33;.66;1" values="${PH.map((c) => c.d).join(';')}"/></path></g><g filter="url(#cb3)">${PH[0].stripes.map((q) => `<rect x="${q.x}" y="${q.y1}" width="1.3" height="${(q.y2 - q.y1).toFixed(1)}" fill="url(#cs)" opacity="${(q.o * 2.6).toFixed(2)}"/>`).join('')}</g>`;
+files['lockup-animated.svg'] = svg(LK_VB, `<defs>${letterGrad('tg')}${curtainDefs()}${windowDefs('w')}</defs>${anim}${ring('url(#tg)', C.night)}${windowBody(WINDOW.cx, WINDOW.cy, WINDOW.r, 'w')}${oRing('url(#tg)')}<g transform="translate(${SPARK.cx} ${SPARK.cy})"><path d="${sparkD({ cx: 0, cy: 0, r: SPARK.r })}" fill="${C.green}"><animateTransform attributeName="transform" type="scale" values="1;.55;1.15;1" keyTimes="0;.4;.7;1" dur="3.2s" repeatCount="indefinite"/></path></g>${gamesPath(C.mist)}`);
 
 for (const [f, s] of Object.entries(files)) { writeFileSync(join(out, f), s); console.log('✓ _brand/logo/' + f, (s.length / 1024).toFixed(1) + ' KB'); }
 
@@ -81,7 +85,7 @@ copyFileSync(join(out, 'icon-simple.svg'), join(site, 'favicon.svg'));
 const data = {
   width: W, height: 140, baseline: 100, xheight: 40, sw: SW,
   strokes: STROKES, spark: SPARK, sparkD: sparkD({ cx: 0, cy: 0, r: SPARK.r }),
-  curtain: curtainRays(), window: { ...WINDOW, cliffL: CLIFF_L, cliffR: CLIFF_R, ridge: RIDGE, ship: SHIP },
+  window: { ...WINDOW, cliffL: CLIFF_L, cliffR: CLIFF_R, ridge: RIDGE, ship: SHIP },
   games: { d: games.d, width: games.width, h: 24, stroke: games.stroke },
 };
 writeFileSync(join(site, 'js', 'lettering.js'), `/* generated by tools/build-logo.mjs — do not edit */\nwindow.FJ = ${JSON.stringify(data)};\n`);

@@ -40,13 +40,27 @@
   /* near-wall profiles: x 0..1 across the picture, height as a fraction of the picture height above the waterline.
      L = left wall (x < .5), R = right wall, c = height of the open middle, crag = roughness. */
   const FJORDS = [
-    { name: 'Geirangerfjord', c: 0.045, crag: 0.010, L: [[0, 0.50], [0.05, 0.52], [0.09, 0.44], [0.13, 0.30], [0.17, 0.15], [0.21, 0.06], [0.26, 0.03]], R: [[0.74, 0.03], [0.8, 0.1], [0.86, 0.24], [0.91, 0.4], [0.95, 0.47], [1, 0.46]] },
-    { name: 'Lysefjord', c: 0.04, crag: 0.004, L: [[0, 0.46], [0.11, 0.47], [0.142, 0.46], [0.15, 0.3], [0.154, 0.11], [0.2, 0.04], [0.26, 0.03]], R: [[0.74, 0.03], [0.8, 0.05], [0.835, 0.07], [0.842, 0.36], [0.9, 0.38], [0.96, 0.37], [1, 0.4]] },
-    { name: 'Nærøyfjord', c: 0.04, crag: 0.008, L: [[0, 0.62], [0.08, 0.6], [0.13, 0.52], [0.17, 0.34], [0.2, 0.16], [0.235, 0.05], [0.28, 0.03]], R: [[0.72, 0.03], [0.765, 0.05], [0.8, 0.16], [0.83, 0.34], [0.87, 0.52], [0.92, 0.6], [1, 0.62]] },
-    { name: 'Sognefjord', c: 0.05, crag: 0.006, L: [[0, 0.3], [0.08, 0.32], [0.15, 0.24], [0.22, 0.12], [0.28, 0.05]], R: [[0.72, 0.05], [0.8, 0.13], [0.88, 0.26], [0.95, 0.31], [1, 0.3]] },
-    { name: 'Hardangerfjord', c: 0.05, crag: 0.005, farBoost: 0.9, L: [[0, 0.26], [0.1, 0.27], [0.18, 0.2], [0.25, 0.1], [0.3, 0.05]], R: [[0.7, 0.05], [0.78, 0.12], [0.86, 0.2], [0.93, 0.24], [1, 0.22]] },
-    { name: 'Romsdalsfjord', c: 0.04, crag: 0.010, L: [[0, 0.4], [0.04, 0.44], [0.08, 0.36], [0.112, 0.58], [0.128, 0.6], [0.15, 0.34], [0.19, 0.16], [0.24, 0.06], [0.28, 0.03]], R: [[0.74, 0.03], [0.8, 0.12], [0.86, 0.26], [0.9, 0.3], [0.94, 0.44], [1, 0.42]] },
-    { name: 'Lyngenfjord', c: 0.05, crag: 0.012, L: [[0, 0.38], [0.03, 0.46], [0.06, 0.34], [0.1, 0.56], [0.13, 0.38], [0.17, 0.44], [0.21, 0.2], [0.26, 0.06]], R: [[0.74, 0.06], [0.8, 0.28], [0.84, 0.5], [0.88, 0.36], [0.92, 0.58], [0.96, 0.4], [1, 0.48]] },
+    { name: 'Geirangerfjord', snow: 0.25, falls: [0.095, 0.11, 0.125, 0.14, 0.155, 0.17, 0.185],   // the Seven Sisters come down the left wall
+      L: [[0, 0.52], [0.03, 0.53], [0.06, 0.5], [0.075, 0.45], [0.09, 0.47], [0.105, 0.4], [0.12, 0.34], [0.13, 0.36], [0.15, 0.27], [0.17, 0.22], [0.19, 0.15], [0.215, 0.1], [0.24, 0.05], [0.27, 0.02], [0.31, 0.005]],
+      R: [[0.69, 0.005], [0.73, 0.02], [0.76, 0.05], [0.79, 0.09], [0.81, 0.15], [0.83, 0.14], [0.85, 0.22], [0.88, 0.3], [0.9, 0.28], [0.93, 0.4], [0.96, 0.46], [1, 0.45]] },
+    { name: 'Lysefjord', snow: 0,                                                                  // the flat table of Preikestolen on the left, the sheer wall of Kjerag on the right
+      L: [[0, 0.5], [0.05, 0.51], [0.09, 0.49], [0.12, 0.5], [0.13, 0.5], [0.134, 0.47], [0.138, 0.2], [0.145, 0.12], [0.17, 0.09], [0.2, 0.05], [0.24, 0.02], [0.3, 0.005]],
+      R: [[0.7, 0.005], [0.76, 0.03], [0.8, 0.06], [0.82, 0.09], [0.826, 0.4], [0.84, 0.45], [0.88, 0.46], [0.9, 0.435], [0.91, 0.465], [0.95, 0.46], [1, 0.48]] },
+    { name: 'Nærøyfjord', snow: 0.85, falls: [0.16, 0.19, 0.215],                                    // very tall, very narrow, snow on the tops
+      L: [[0, 0.66], [0.04, 0.68], [0.08, 0.62], [0.1, 0.64], [0.13, 0.55], [0.15, 0.44], [0.17, 0.36], [0.19, 0.25], [0.21, 0.14], [0.235, 0.07], [0.27, 0.02], [0.31, 0.005]],
+      R: [[0.69, 0.005], [0.73, 0.03], [0.765, 0.08], [0.79, 0.17], [0.815, 0.3], [0.84, 0.42], [0.87, 0.56], [0.9, 0.6], [0.94, 0.67], [1, 0.64]] },
+    { name: 'Sognefjord', snow: 0.35, dome: { x: 0.34, w: 0.14, h: 0.13 },                           // wide, long, with the Jostedalsbreen ice far away
+      L: [[0, 0.34], [0.06, 0.36], [0.12, 0.33], [0.18, 0.26], [0.24, 0.17], [0.3, 0.09], [0.36, 0.035], [0.41, 0.005]],
+      R: [[0.59, 0.005], [0.65, 0.04], [0.71, 0.1], [0.77, 0.16], [0.83, 0.22], [0.89, 0.29], [0.95, 0.33], [1, 0.32]] },
+    { name: 'Hardangerfjord', snow: 0.3, dome: { x: 0.68, w: 0.16, h: 0.2 },            // soft hills and the Folgefonna glacier behind
+      L: [[0, 0.28], [0.06, 0.29], [0.12, 0.26], [0.18, 0.2], [0.24, 0.13], [0.3, 0.07], [0.36, 0.025], [0.42, 0.005]],
+      R: [[0.58, 0.005], [0.64, 0.02], [0.7, 0.06], [0.78, 0.13], [0.86, 0.2], [0.93, 0.24], [1, 0.22]] },
+    { name: 'Romsdalsfjord', snow: 0.6,                                                             // the horn of Romsdalshorn, the overhanging Trollveggen
+      L: [[0, 0.42], [0.03, 0.45], [0.06, 0.4], [0.09, 0.5], [0.105, 0.6], [0.112, 0.64], [0.118, 0.6], [0.13, 0.48], [0.15, 0.38], [0.17, 0.3], [0.2, 0.18], [0.24, 0.09], [0.28, 0.04], [0.33, 0.005]],
+      R: [[0.67, 0.005], [0.72, 0.04], [0.76, 0.08], [0.79, 0.1], [0.8, 0.5], [0.83, 0.52], [0.87, 0.5], [0.9, 0.54], [0.95, 0.5], [1, 0.48]] },
+    { name: 'Lyngenfjord', snow: 0.9,                                                               // the glaciated Lyngen Alps
+      L: [[0, 0.4], [0.025, 0.5], [0.045, 0.38], [0.07, 0.58], [0.09, 0.44], [0.115, 0.62], [0.135, 0.46], [0.16, 0.52], [0.185, 0.34], [0.21, 0.28], [0.25, 0.12], [0.29, 0.04], [0.34, 0.005]],
+      R: [[0.66, 0.005], [0.7, 0.05], [0.74, 0.2], [0.77, 0.42], [0.795, 0.34], [0.82, 0.58], [0.845, 0.4], [0.875, 0.62], [0.9, 0.45], [0.93, 0.55], [0.965, 0.4], [1, 0.46]] },
   ];
 
   /* 1-D value noise, ridged octaves → natural mountain silhouettes */
@@ -59,36 +73,73 @@
     let aur, aurCtx, aurImg, AW = 0, AH = 0, stars = [], mount = [], top, topCtx, refl, reflCtx, reflOut, reflOutCtx, wordC, wordCtx, glowC, glowCtx;
     let cYc, cInvL, cRay, cBoost;
 
-    /* mountains: the skyline is a stylised profile of a real Norwegian fjord (picked at random), repeated in three layers for depth.
-       The middle stays low so the name has room. Profiles are drawn from memory of each fjord's character, not surveyed. */
+    /* mountains: a cross-section of a real Norwegian fjord, seen from the water. Walls stand at the sides, the middle is open water that goes on
+       into the distance: each layer further back is the same fjord, narrower and lower (perspective), and a pale far ridge closes the view.
+       Profiles are stylised from the character of each fjord (landmarks, snow, falls), not surveyed. */
     function mountains() {
       const out = [], M = 100, F = FJORDS[fjordIx];
       const layers = [
-        { hs: F.farBoost || 0.46, dx: 0.075, top: '#1b3b5e', bot: '#0d2038', glow: 0.5, mist: 0.5 },
-        { hs: 0.72, dx: 0.035, top: '#102743', bot: '#08121f', glow: 0.3, mist: 0.32 },
-        { hs: 1, dx: 0, top: '#060d19', bot: '#03060d', glow: 0.12, mist: 0.1 },
+        { role: 'dist' },
+        { role: 'wall', k: 0.5, hs: 0.5, top: '#1b3b5e', bot: '#0d2038', glow: 0.5, mist: 0.5, snowK: 0.9 },
+        { role: 'wall', k: 0.75, hs: 0.75, top: '#102743', bot: '#08121f', glow: 0.3, mist: 0.32, snowK: 1 },
+        { role: 'wall', k: 1, hs: 1, top: '#060d19', bot: '#03060d', glow: 0.14, mist: 0.1, snowK: 1 },
       ];
+      const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p, i, arr) => [p[0], p[1]]));
       layers.forEach((d, li) => {
         const n = noise1(seed * 31 + li * 977), c = document.createElement('canvas'); c.width = W + M * 2; c.height = Math.ceil(yH) + 2;
         const g = c.getContext('2d'), ridge = new Float32Array(c.width); let minY = yH;
-        const wob = (h) => h * (1 + (n(h * 7.7 + li) - 0.5) * 0.12);
-        const side = (arr, dir) => arr.map(([x, h]) => [dir < 0 ? Math.min(0.47, x + d.dx) : Math.max(0.53, x - d.dx), wob(h * d.hs)]);
-        const L = side(F.L, -1), R = side(F.R, 1);
-        const pts = [[0, L[0][1]], ...L.filter((p) => p[0] > 0.003), [0.5, F.c * d.hs], ...R.filter((p) => p[0] < 0.997), [1, R[R.length - 1][1]]];
-        for (let i = 1; i < pts.length; i++) if (pts[i][0] <= pts[i - 1][0]) pts[i][0] = pts[i - 1][0] + 0.002;
-        const f = pchip(pts);
         for (let x = 0; x < c.width; x++) {
-          const u = Math.min(1, Math.max(0, (x - M) / W));
-          const h = H * Math.max(0.004, f(u) + F.crag * (n(u * 38 + li * 3.1) - 0.5) * 2 + (n(u * 5 + li * 2.3) - 0.5) * 0.03 * d.hs);
-          ridge[x] = yH - h; if (ridge[x] < minY) minY = ridge[x];
+          const u = (x - M) / W; let h;
+          if (d.role === 'dist') {                       // the far end of the fjord: low pale mountains, plus a glacier dome if there is one
+            h = 0.012 + 0.03 * (0.5 * n(u * 7 + 3) + 0.5 * n(u * 19 + 1)) + (F.dome ? F.dome.h * Math.exp(-Math.pow((u - F.dome.x) / F.dome.w, 2)) * (0.85 + 0.15 * n(u * 30)) : 0);
+          } else {
+            const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5) / d.k));
+            h = prof(src) * d.hs; if (h > 0.012) h += (n(u * 41 + li * 3.1) - 0.5) * 0.008 * d.hs + (n(u * 9 + li * 2.3) - 0.5) * 0.02 * d.hs;
+            h = Math.max(0.002, h);
+          }
+          ridge[x] = yH - H * h; if (ridge[x] < minY) minY = ridge[x];
         }
         g.beginPath(); g.moveTo(0, yH + 2); for (let x = 0; x < c.width; x += 2) g.lineTo(x, ridge[x]); g.lineTo(c.width, yH + 2); g.closePath();
-        const gr = g.createLinearGradient(0, minY, 0, yH); gr.addColorStop(0, d.top); gr.addColorStop(1, d.bot); g.fillStyle = gr; g.fill();
+        const gr = g.createLinearGradient(0, minY, 0, yH);
+        if (d.role === 'dist') { gr.addColorStop(0, '#355f84'); gr.addColorStop(1, '#16344f'); } else { gr.addColorStop(0, d.top); gr.addColorStop(1, d.bot); }
+        g.fillStyle = gr; g.fill();
         g.save(); g.clip();
-        const lit = g.createLinearGradient(0, minY, 0, minY + (yH - minY) * 0.55); lit.addColorStop(0, `rgba(150,235,225,${d.glow * 0.45})`); lit.addColorStop(1, 'rgba(150,235,225,0)'); g.fillStyle = lit; g.fillRect(0, 0, c.width, yH);
-        const ms = g.createLinearGradient(0, yH - H * 0.16, 0, yH); ms.addColorStop(0, 'rgba(24,58,92,0)'); ms.addColorStop(1, `rgba(28,70,104,${d.mist})`); g.fillStyle = ms; g.fillRect(0, yH - H * 0.16, c.width, H * 0.16);
+        if (d.role === 'wall') {
+          // gullies and rock faces
+          g.lineWidth = Math.max(1, 2 * S);
+          for (let x = 4; x < c.width; x += 5) {
+            const hg = yH - ridge[x]; if (hg < H * 0.05 || n(x * 0.37 + li * 5) < 0.58) continue;
+            const len = hg * (0.22 + 0.5 * n(x * 0.11 + li)), y0 = ridge[x] + hg * 0.08;
+            g.strokeStyle = `rgba(0,0,0,${0.1 + 0.12 * n(x * 0.7)})`; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (n(x * 0.3) - 0.5) * 6 * S, y0 + len); g.stroke();
+          }
+          // snow lying on the high ground, with a ragged lower edge
+          const sn = (F.snow || 0) * d.snowK;
+          if (sn > 0.02) {
+            g.beginPath(); g.moveTo(0, ridge[0]);
+            for (let x = 0; x < c.width; x += 2) g.lineTo(x, ridge[x]);
+            for (let x = c.width - 1; x >= 0; x -= 2) { const hg = yH - ridge[x], dep = Math.max(0, hg - H * 0.14 * d.hs) * sn * (0.1 + 0.2 * n(x * 0.045 + li * 4)); g.lineTo(x, ridge[x] + dep); }
+            g.closePath(); g.fillStyle = `rgba(214,232,246,${0.14 + 0.24 * sn})`; g.fill();
+          }
+        }
+        const lit = g.createLinearGradient(0, minY, 0, minY + (yH - minY) * 0.55); lit.addColorStop(0, `rgba(150,235,225,${(d.glow || 0.5) * 0.2})`); lit.addColorStop(1, 'rgba(150,235,225,0)'); g.fillStyle = lit; g.fillRect(0, 0, c.width, yH);
+        const ms = g.createLinearGradient(0, yH - H * 0.16, 0, yH); ms.addColorStop(0, 'rgba(24,58,92,0)'); ms.addColorStop(1, `rgba(28,70,104,${d.mist || 0.5})`); g.fillStyle = ms; g.fillRect(0, yH - H * 0.16, c.width, H * 0.16);
         g.restore();
-        g.beginPath(); for (let x = 0; x < c.width; x += 2) (x ? g.lineTo(x, ridge[x]) : g.moveTo(x, ridge[x])); g.lineWidth = Math.max(1, S * 1.3); g.strokeStyle = `rgba(140,225,225,${0.16 + d.glow * 0.3})`; g.stroke();
+        // waterfalls on the near wall
+        if (li === 3 && F.falls) for (const fx of F.falls) {
+          const x = M + fx * W, y0 = ridge[Math.round(x)] + (yH - ridge[Math.round(x)]) * 0.1, fg = g.createLinearGradient(0, y0, 0, yH);
+          fg.addColorStop(0, 'rgba(235,248,255,0.55)'); fg.addColorStop(1, 'rgba(235,248,255,0.06)'); g.strokeStyle = fg; g.lineWidth = Math.max(1, 1.5 * S);
+          g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (n(fx * 90) - 0.5) * 4 * S, yH); g.stroke();
+        }
+        // the Hardanger Bridge, in the middle distance
+        if (li === 2 && F.bridge) {
+          const dY = yH - 0.05 * H, tY = yH - 0.125 * H, x0 = M + 0.27 * W, x1 = M + 0.33 * W, x2 = M + 0.67 * W, x3 = M + 0.73 * W, k = Math.max(1, S * 1.4);
+          g.fillStyle = '#23466a'; g.strokeStyle = '#23466a'; g.lineCap = 'butt';
+          g.lineWidth = 2.4 * k; g.beginPath(); g.moveTo(x0, dY); g.lineTo(x3, dY); g.stroke();
+          g.fillRect(x1 - 1.6 * k, tY, 3.2 * k, dY - tY + 4 * k); g.fillRect(x2 - 1.6 * k, tY, 3.2 * k, dY - tY + 4 * k);
+          g.lineWidth = 1.1 * k; g.beginPath(); g.moveTo(x0, dY - 0.02 * H); g.lineTo(x1, tY); g.quadraticCurveTo((x1 + x2) / 2, dY - 0.006 * H, x2, tY); g.lineTo(x3, dY - 0.02 * H); g.stroke();
+          g.lineWidth = 0.6 * k; for (let hx = x1 + 10 * k; hx < x2; hx += 11 * k) { const tt = (hx - x1) / (x2 - x1), cy = (1 - tt) * (1 - tt) * tY + 2 * tt * (1 - tt) * (dY - 0.006 * H) + tt * tt * tY; g.beginPath(); g.moveTo(hx, cy); g.lineTo(hx, dY); g.stroke(); }
+        }
+        g.beginPath(); for (let x = 0; x < c.width; x += 2) (x ? g.lineTo(x, ridge[x]) : g.moveTo(x, ridge[x])); g.lineWidth = Math.max(1, S * 1.3); g.strokeStyle = `rgba(140,225,225,${d.role === 'dist' ? 0.08 : 0.12 + (d.glow || 0.3) * 0.22})`; g.stroke();
         out.push(c);
       });
       return out;
@@ -150,9 +201,11 @@
         const x = (dir > 0 ? lerp(-0.08, 1.08, u) : lerp(1.08, -0.08, u)) * W, y = yH + H * (0.15 + 0.035 * y0), sz = S * (84 + 40 * y0);
         const bob = Math.sin(t * 0.9 + k) * 0.012, fade = Math.min(1, u * 16, (1 - u) * 16);
         g.save(); g.translate(x, y); g.scale(dir, 1);
+        // a patch of reflected aurora behind the boat so the dark shape reads clearly
+        g.globalAlpha = 0.5 * fade; const gl = g.createRadialGradient(0, -0.22 * sz, 0, 0, -0.22 * sz, 1.15 * sz); gl.addColorStop(0, 'rgba(110,235,215,0.34)'); gl.addColorStop(0.5, 'rgba(110,200,225,0.14)'); gl.addColorStop(1, 'rgba(110,200,225,0)'); g.fillStyle = gl; g.fillRect(-1.2 * sz, -1.4 * sz, 2.4 * sz, 1.9 * sz);
         g.globalAlpha = 0.16 * fade; const wk = g.createLinearGradient(-1.3 * sz, 0, -0.1 * sz, 0); wk.addColorStop(0, 'rgba(150,230,225,0)'); wk.addColorStop(1, 'rgba(150,230,225,1)'); g.fillStyle = wk; g.fillRect(-1.3 * sz, -0.008 * sz, 1.2 * sz, 0.016 * sz);
-        g.save(); g.scale(sz, -sz); g.rotate(-bob); drawBoat(g, BOATS[type], 0.28 * fade, 0); g.restore();
-        g.save(); g.scale(sz, sz); g.rotate(bob); drawBoat(g, BOATS[type], fade, 0.5); g.restore();
+        g.save(); g.scale(sz, -sz); g.rotate(-bob); drawBoat(g, BOATS[type], 0.3 * fade); g.restore();
+        g.save(); g.scale(sz, sz); g.rotate(bob); drawBoat(g, BOATS[type], fade); g.restore();
         g.restore();
       }
       g.globalAlpha = 1;
@@ -170,27 +223,30 @@
       g.filter = `blur(${Math.round(18 * S + 8)}px)`; g.globalAlpha = 0.3; g.drawImage(aur, 0, 0, W, yH);
       g.filter = 'none'; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       const hg = g.createLinearGradient(0, yH - 140 * S, 0, yH); hg.addColorStop(0, 'rgba(60,180,190,0)'); hg.addColorStop(1, `rgba(60,170,190,${0.16 * amp})`); g.fillStyle = hg; g.fillRect(0, yH - 140 * S, W, 140 * S);
-      mount.forEach((m, i) => { g.drawImage(m, -100 + (par ? par[i] : 0), 0); });
+      mount.forEach((m, i) => { g.drawImage(m, -100 + (par ? par[Math.max(0, i - 1)] * (i === 0 ? 0.4 : 1) : 0), 0); });
       g.restore();
     }
 
-    /* the aurora curtain behind the name: soft vertical rays hanging from a wavy edge that grows in and sways */
-    function curtain(g, t, grow) {
-      if (grow <= 0) return;
-      const sc = wordScale, rays = FJ.curtain, N = rays.length;
-      const pass = (blur, alpha) => {
-        g.save(); g.filter = `blur(${blur}px)`;
-        rays.forEach((r, i) => {
-          const gk = smooth(0, 1, grow * 1.6 - (i / N) * 0.6); if (gk <= 0) return;
-          const h = r.h * gk * (1 + 0.14 * Math.sin(t * 1.1 + i * 0.7)), by = r.by + Math.sin(t * 0.6 + i * 0.3) * 2.5;
-          const gr = g.createLinearGradient(0, by, 0, by - h); gr.addColorStop(0, '#9dffd8'); gr.addColorStop(0.45, '#46e0b8'); gr.addColorStop(0.8, '#8d7bff'); gr.addColorStop(1, 'rgba(141,123,255,0)');
-          g.globalAlpha = alpha * r.o; g.fillStyle = gr; g.fillRect(r.x, by - h, 5.4, h);
-        });
-        g.restore();
-      };
-      pass(5 * sc, 1); pass(1.6 * sc, 0.8);
-      g.save(); g.filter = `blur(${1.6 * sc}px)`; g.globalAlpha = 0.75 * grow; g.strokeStyle = '#c4ffe9'; g.lineWidth = 2.6; g.lineJoin = 'round'; g.beginPath();
-      rays.forEach((r, i) => { const by = r.by + Math.sin(t * 0.6 + i * 0.3) * 2.5; if (i) g.lineTo(r.x + 2.7, by); else g.moveTo(r.x + 2.7, by); }); g.stroke(); g.restore();
+    /* the aurora drape behind the name: one soft body with a wavy lower edge plus fine striations (same formulas as tools/lettering.mjs).
+       It rises behind the pen: at every x it appears just as the letter there is being written. */
+    function curtain(g, t, T, live) {
+      const Wd = FJ.width, sc = wordScale, ph = t * 0.12, bot = [], top = [], rv = [];
+      let any = 0;
+      for (let x = 6; x <= Wd - 6; x += 4) {
+        const by = 34 + 9 * Math.sin(x * 0.03 + 1 + ph) + 4 * Math.sin(x * 0.071 + 2 + ph * 1.3), tp = smooth(6, 90, x) * smooth(Wd - 6, Wd - 90, x);
+        const r = live ? smooth(0, 1, (T - (WRITE0 + (x / Wd) * (WRITE1 - WRITE0)) + 0.1) / 0.8) : 1; any = Math.max(any, r);
+        const h = (30 + 30 * (0.5 + 0.5 * Math.sin(x * 0.021 + 0.4 + ph * 0.8)) * (0.72 + 0.28 * Math.sin(x * 0.057 + 2 + ph))) * tp * r;
+        bot.push([x, by]); top.push([x, by - h]); rv.push(r);
+      }
+      if (any <= 0) return;
+      const gr = g.createLinearGradient(0, 46, 0, -56); gr.addColorStop(0, '#9dffd8'); gr.addColorStop(0.45, '#46e0b8'); gr.addColorStop(0.8, '#8d7bff'); gr.addColorStop(1, 'rgba(141,123,255,0)');
+      g.save(); g.filter = `blur(${4.5 * sc}px)`; g.globalAlpha = 0.8; g.fillStyle = gr; g.beginPath(); top.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); for (let i = bot.length - 1; i >= 0; i--) g.lineTo(bot[i][0], bot[i][1]); g.closePath(); g.fill(); g.restore();
+      g.save(); g.filter = `blur(${0.45 * sc}px)`; g.fillStyle = gr;
+      for (let x = 10; x < Wd - 10; x += 3.1) { const i = Math.min(top.length - 1, Math.round((x - 6) / 4)); g.globalAlpha = (0.05 + 0.14 * Math.abs(Math.sin(x * 1.7) * Math.cos(x * 0.37))) * 2.6 * rv[i]; g.fillRect(x, top[i][1], 1.3, bot[i][1] - top[i][1]); }
+      g.restore();
+      g.save(); g.filter = `blur(${1.4 * sc}px)`; g.strokeStyle = '#c4ffe9'; g.lineWidth = 2.4; g.lineJoin = 'round';
+      for (let i = 1; i < bot.length; i++) { g.globalAlpha = 0.7 * Math.min(rv[i], rv[i - 1]); if (g.globalAlpha > 0.01) { g.beginPath(); g.moveTo(bot[i - 1][0], bot[i - 1][1]); g.lineTo(bot[i][0], bot[i][1]); g.stroke(); } }
+      g.restore();
     }
 
     /* the "o": a window onto the fjord — aurora in the sky, two cliffs, water that mirrors them */
@@ -203,11 +259,10 @@
       { solid: [P2('M-.55 -.13L.46 -.13Q.5 -.13 .6 -.24L.5 .04Q0 .1 -.45 .04Z'), P2('M-.32 -.13V-.32H-.1L-.04 -.13Z'), P2('M.2 -.13V-.55H.22V-.13Z')], sail: [P2('M.22 -.55L.34 -.52L.22 -.49Z')], rig: P2('M.21 -.5L.56 -.14') },
       { solid: [P2('M-.45 -.05H.5L.38 .07H-.33Z'), P2('M-.01 -.7H.01V-.05H-.01Z')], sail: [P2('M-.02 -.68Q-.34 -.36 -.38 -.09L-.02 -.09Z'), P2('M.03 -.64Q.36 -.34 .46 -.09L.03 -.09Z')], rig: P2('M0 -.7L.5 -.05') },
     ];
-    function drawBoat(g, B, alpha, rim) {
-      g.globalAlpha = alpha; g.lineJoin = 'round';
-      g.fillStyle = '#04080f'; g.strokeStyle = 'rgba(143,233,240,' + rim + ')'; g.lineWidth = 0.014;
-      for (const p of B.solid) { g.fill(p); if (rim) g.stroke(p); }
-      g.fillStyle = '#0a1424'; for (const p of B.sail) { g.fill(p); if (rim) g.stroke(p); }
+    function drawBoat(g, B, alpha) {
+      g.globalAlpha = alpha; g.fillStyle = '#03060b';
+      for (const p of B.solid) g.fill(p);
+      g.fillStyle = '#12203a'; for (const p of B.sail) g.fill(p);
       g.strokeStyle = '#0a1424'; g.lineWidth = 0.011; g.stroke(B.rig);
     }
     function windowScene(g, t, alpha) {
@@ -216,20 +271,22 @@
       g.save(); g.globalAlpha = alpha; g.translate(w.cx, w.cy); g.scale(w.r, w.r); g.beginPath(); g.arc(0, 0, 1, 0, TAU); g.clip();
       const sk = g.createLinearGradient(0, -1, 0, 1); sk.addColorStop(0, '#2a2a86'); sk.addColorStop(0.5, '#1a5594'); sk.addColorStop(1, '#0f3a5c'); g.fillStyle = sk; g.fillRect(-1, -1, 2, 2);
       g.fillStyle = '#eaf3ff'; [[-.55, -.7], [.1, -.84], [.62, -.55], [-.2, -.5], [.85, -.2]].forEach(([x, y], i) => { g.globalAlpha = alpha * (0.5 + 0.4 * Math.sin(t * 1.5 + i * 2)); g.beginPath(); g.arc(x, y, 0.028, 0, TAU); g.fill(); }); g.globalAlpha = alpha;
-      g.save(); g.filter = `blur(${bl}px)`;
-      for (let i = 0; i < 11; i++) {
-        const x = -0.9 + i * 0.18, h = (0.38 + 0.26 * Math.abs(Math.sin(i * 1.7))) * (1 + 0.18 * Math.sin(t * 1.3 + i)), by = -0.1 + 0.08 * Math.sin(i * 0.9 + t * 0.5);
-        const gr = g.createLinearGradient(0, by, 0, by - h); gr.addColorStop(0, '#9dffd8'); gr.addColorStop(0.45, '#46e0b8'); gr.addColorStop(0.8, '#8d7bff'); gr.addColorStop(1, 'rgba(141,123,255,0)');
-        g.globalAlpha = alpha * 0.92; g.fillStyle = gr; g.fillRect(x - 0.05, by - h, 0.1, h);
-      }
+      const bY = (x) => -0.1 + 0.07 * Math.sin(x * 2.1 + t * 0.5), hY = (x) => (0.38 + 0.26 * (0.5 + 0.5 * Math.sin(x * 3.2 + 0.5 + t * 0.6)));
+      const wg = g.createLinearGradient(0, 0.05, 0, -0.85); wg.addColorStop(0, '#9dffd8'); wg.addColorStop(0.45, '#46e0b8'); wg.addColorStop(0.8, '#8d7bff'); wg.addColorStop(1, 'rgba(141,123,255,0)');
+      g.save(); g.filter = `blur(${bl * 1.3}px)`; g.globalAlpha = alpha * 0.9; g.fillStyle = wg; g.beginPath();
+      for (let x = -1.05; x <= 1.05; x += 0.07) { const y = bY(x) - hY(x); if (x < -1) g.moveTo(x, y); else g.lineTo(x, y); }
+      for (let x = 1.05; x >= -1.05; x -= 0.07) g.lineTo(x, bY(x)); g.closePath(); g.fill(); g.restore();
+      g.save(); g.filter = `blur(${bl * 0.4}px)`; g.fillStyle = wg;
+      for (let x = -0.98; x < 1; x += 0.045) { g.globalAlpha = alpha * (0.2 + 0.4 * Math.abs(Math.sin(x * 23))); g.fillRect(x, bY(x) - hY(x), 0.014, hY(x)); }
       g.restore(); g.globalAlpha = alpha;
+      { const sp = FJ.sparkD, k = 1 + 0.06 * Math.sin(t * 2.2); g.save(); g.translate(0.1, -0.55); g.scale(0.2 * k / FJ.spark.r, 0.2 * k / FJ.spark.r); g.shadowColor = 'rgba(200,255,240,0.9)'; g.shadowBlur = 10; g.fillStyle = '#fff'; g.fill(SPARK); g.restore(); }
       const wt = g.createLinearGradient(0, 0.3, 0, 1.1); wt.addColorStop(0, '#1f6a86'); wt.addColorStop(1, '#06182a'); g.fillStyle = wt; g.fillRect(-1, 0.3, 2, 0.8);
       g.save(); g.translate(0, 0.6); g.scale(1, -1); g.globalAlpha = alpha * 0.5; g.fillStyle = '#16466a'; g.fill(WIN.ridge); g.fillStyle = '#050a16'; g.fill(WIN.l); g.fill(WIN.r); g.restore();
       g.save(); g.filter = `blur(${bl * 1.4}px)`; g.globalAlpha = alpha * 0.55; g.fillStyle = '#46e0b8'; g.beginPath(); g.ellipse(0, 0.52 + 0.015 * Math.sin(t * 2), 0.4, 0.07, 0, 0, TAU); g.fill(); g.restore();
       g.globalAlpha = alpha; g.fillStyle = '#16466a'; g.fill(WIN.ridge); g.fillStyle = '#050a16'; g.fill(WIN.l); g.fill(WIN.r);
       const bob = 0.008 * Math.sin(t * 1.6), sx = 0.03 + 0.02 * Math.sin(t * 0.4);
       g.save(); g.translate(sx, 0.3 - bob); g.scale(0.62, -0.62); drawBoat(g, BOATS[0], alpha * 0.3, 0); g.restore();
-      g.save(); g.translate(sx, 0.3 + bob); g.scale(0.62, 0.62); drawBoat(g, BOATS[0], alpha, 0.7); g.restore();
+      g.save(); g.translate(sx, 0.3 + bob); g.scale(0.62, 0.62); drawBoat(g, BOATS[0], alpha, 0); g.restore();
       g.lineJoin = 'round'; g.lineWidth = 0.025; g.strokeStyle = 'rgba(111,198,214,.75)'; g.stroke(WIN.l); g.stroke(WIN.r);
       g.fillStyle = 'rgba(125,255,201,.5)'; g.fillRect(-1, 0.298, 2, 0.012);
       g.restore();
@@ -240,7 +297,7 @@
       const sc = wordScale, live = T < 50;
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
       g.translate(wordX, wordBase - FJ.baseline * sc); g.scale(sc, sc);
-      curtain(g, t, live ? smooth(T_Y - 0.2, T_Y + 1.6, T) : 1);
+      curtain(g, t, T, live);
       const lg = g.createLinearGradient(0, 0, 0, 142); lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.55, '#e3edff'); lg.addColorStop(1, '#9ff0d6');
       g.lineWidth = FJ.sw; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = lg;
       let pen = null;
