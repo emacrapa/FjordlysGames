@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Fjordlys Games">
+  <title>Fjordlys Games</title>
+  
+  
+  <defs><clipPath id="mono-c"><circle cx="120" cy="120" r="114"/></clipPath></defs>
+  <circle cx="120" cy="120" r="115.5" fill="none" stroke="#F4F7FA" stroke-width="5"/>
+  <g clip-path="url(#mono-c)" fill="#F4F7FA">
+    <polygon points="0,205 0,86 28,98 50,80 76,116 100,150 120,168"/><polygon points="240,205 240,92 212,104 188,78 162,114 138,152 120,168"/>
+    <g fill="none" stroke="#F4F7FA" stroke-linecap="round">
+      <path d="M62 78C84 46 104 84 126 62S170 44 186 60" stroke-width="6"/>
+      <path d="M76 96C92 76 108 98 124 84S150 72 166 82" stroke-width="4"/>
+      <path d="M92 184H148M72 198H168M52 213H188" stroke-width="3" opacity=".9"/>
+    </g>
+    <path d="M121 186V212H103Z M125 192V212H136Z M100 215H140L134 222H106Z"/>
+  </g>
+  <circle cx="120" cy="160" r="5" fill="#F4F7FA"/>
+</svg>
