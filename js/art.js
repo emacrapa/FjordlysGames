@@ -78,6 +78,8 @@
      - the mirror image of the sky is refreshed every third frame, the ripples move every frame;
      - the logo letters, the spark and GAMES are drawn a second time on a small crisp overlay canvas (native resolution), so the rest can render at lower resolution;
      - the page lowers the render resolution by itself when frames get slow (see app.js). */
+  /* steepest wall slope per fjord, as rise over run on screen (1.2 is about 50 degrees) */
+  const CAP = { Geirangerfjord: 1.38, Lysefjord: 2.2, 'Nærøyfjord': 1.6, Sognefjord: 0.84, Hardangerfjord: 0.84, Romsdalsfjord: 1.48, Lyngenfjord: 1.28, Trollfjord: 1.6, Tysfjord: 1.25 };
   function create(canvas, { layout = 'hero', seed = 11, fjord = 0, fg = null, pixel = false } = {}) {
     let dead = false;
     const fjordIx = ((fjord % FJORDS.length) + FJORDS.length) % FJORDS.length;
@@ -128,6 +130,15 @@
             h = Math.max(0.002, h);
           }
           ridge[x] = yH - H * h; if (ridge[x] < minY) minY = ridge[x];
+        }
+        if (d.role !== 'dist') {                       // no wall is steeper than rock can stand: cap the slope (in screen pixels), then round the shoulders a little
+          const n2 = c.width, hh = new Float32Array(n2), cap = CAP[F.name] || 1.2;
+          for (let q = 0; q < n2; q++) hh[q] = yH - ridge[q];
+          for (let q = 1; q < n2; q++) hh[q] = Math.min(hh[q], hh[q - 1] + cap);
+          for (let q = n2 - 2; q >= 0; q--) hh[q] = Math.min(hh[q], hh[q + 1] + cap);
+          const rad = Math.max(2, Math.round(5 * S + 2)), tmp = new Float32Array(n2);
+          for (let pass = 0; pass < 2; pass++) { let acc = 0; for (let q = -rad; q <= rad; q++) acc += hh[Math.min(n2 - 1, Math.max(0, q))]; for (let q = 0; q < n2; q++) { tmp[q] = acc / (2 * rad + 1); acc += hh[Math.min(n2 - 1, q + rad + 1)] - hh[Math.max(0, q - rad)]; } hh.set(tmp); }
+          minY = yH; for (let q = 0; q < n2; q++) { const rg = Math.min(1, hh[q] / (40 * S + 10)); ridge[q] = yH - Math.max(2, hh[q] + rg * ((n(q * 0.045 + li * 3) - 0.5) * 10 * S + (n(q * 0.19 + li) - 0.5) * 3.6 * S)); if (ridge[q] < minY) minY = ridge[q]; }
         }
         g.beginPath(); g.moveTo(0, yH + 2); for (let x = 0; x < c.width; x += 2) g.lineTo(x, ridge[x]); g.lineTo(c.width, yH + 2); g.closePath();
         const gr = g.createLinearGradient(0, minY, 0, yH);

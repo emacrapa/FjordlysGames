@@ -64,7 +64,8 @@ $$('.reveal').forEach((el) => io.observe(el));
   const store = { get: () => { try { return localStorage.getItem('fj-style'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('fj-style', v); } catch { /* storage blocked: fine */ } } };
   let ix = Math.floor(Math.random() * FjordlysArt.FJORD_COUNT);
   try { const prev = +sessionStorage.getItem('fjord'); if (ix === prev) ix = (ix + 1) % FjordlysArt.FJORD_COUNT; sessionStorage.setItem('fjord', ix); } catch { /* storage blocked: fine */ }
-  let style = new URLSearchParams(location.search).get('style') || store.get();
+  const SWITCH = !!CONFIG.styleSwitch;                                                           // off: only the classic look is offered
+  let style = SWITCH ? (new URLSearchParams(location.search).get('style') || store.get()) : 'classic';
   if (!NAMES.includes(style)) style = 'classic';
   const touch = matchMedia('(pointer: coarse)').matches;                                       // phones and tablets start a little lower; desktops at full quality
   let cv = $('#scene'), inst = null, quality = touch ? 0.85 : 1, cw = 0, ch = 0, t0 = performance.now(), lowered = 0;
@@ -104,6 +105,7 @@ $$('.reveal').forEach((el) => io.observe(el));
     $('#fjord-name').textContent = inst.fjordName + ', Norway';
     restyleLogos(name); fit(); t0 = performance.now(); if (reduce) inst.render(20, {});
   };
+  if (SWITCH) $('.styles').hidden = false;
   $$('.styles button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.style !== style) { use(b.dataset.style); store.set(b.dataset.style); } }));
   use(style);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) inst.render(20, {}); }, 200); });

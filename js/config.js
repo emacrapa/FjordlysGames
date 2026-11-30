@@ -11,5 +11,6 @@ export const CONFIG = {
     { name: 'YouTube',   url: '' },
     { name: 'Discord',   url: '' },
   ],
+  styleSwitch: false,                      // true shows the Classic / Pixel / Pastel switch in the hero (the pixel and pastel looks are kept in js/styles.js)
   legal: '',                               // optional line for the footer and privacy policy, e.g. 'Fjordlys Games · Name Surname · Via … · P.IVA …' (required for a registered business in Italy/EU)
 };
