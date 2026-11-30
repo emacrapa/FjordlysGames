@@ -78,7 +78,8 @@
      - the mirror image of the sky is refreshed every third frame, the ripples move every frame;
      - the logo letters, the spark and GAMES are drawn a second time on a small crisp overlay canvas (native resolution), so the rest can render at lower resolution;
      - the page lowers the render resolution by itself when frames get slow (see app.js). */
-  function create(canvas, { layout = 'hero', seed = 11, fjord = 0, fg = null } = {}) {
+  function create(canvas, { layout = 'hero', seed = 11, fjord = 0, fg = null, pixel = false } = {}) {
+    let dead = false;
     const fjordIx = ((fjord % FJORDS.length) + FJORDS.length) % FJORDS.length;
     const ctx = canvas.getContext('2d', { alpha: false });
     const fgx = fg ? fg.getContext('2d') : null;
@@ -100,6 +101,7 @@
         { role: 'wall', k: 0.75, hs: 0.75, top: '#102743', bot: '#08121f', glow: 0.3, mist: 0.32, snowK: 1 },
         { role: 'wall', k: 1, hs: 1, top: '#060d19', bot: '#03060d', glow: 0.14, mist: 0.1, snowK: 1 },
       ];
+      if (pixel) { layers[1].top = '#315f90'; layers[1].bot = '#173d66'; layers[2].top = '#1c4272'; layers[2].bot = '#0e2c4e'; layers[3].top = '#0b2040'; layers[3].bot = '#061426'; }
       const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p) => [p[0], p[1]]));
       const N = 512, base = new Float32Array(N + 1); for (let i = 0; i <= N; i++) base[i] = prof(i / N);
       const blur = (r) => { const o = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { let s = 0; for (let j = i - r; j <= i + r; j++) s += base[Math.min(N, Math.max(0, j))]; o[i] = s / (2 * r + 1); } return o; };
@@ -129,13 +131,13 @@
         }
         g.beginPath(); g.moveTo(0, yH + 2); for (let x = 0; x < c.width; x += 2) g.lineTo(x, ridge[x]); g.lineTo(c.width, yH + 2); g.closePath();
         const gr = g.createLinearGradient(0, minY, 0, yH);
-        if (d.role === 'dist') { gr.addColorStop(0, '#355f84'); gr.addColorStop(1, '#16344f'); } else { gr.addColorStop(0, d.top); gr.addColorStop(1, d.bot); }
+        if (d.role === 'dist') { if (pixel) { gr.addColorStop(0, '#4a80b0'); gr.addColorStop(1, '#24507c'); } else { gr.addColorStop(0, '#355f84'); gr.addColorStop(1, '#16344f'); } } else { gr.addColorStop(0, d.top); gr.addColorStop(1, d.bot); }
         g.fillStyle = gr; g.fill();
         g.save(); g.clip();
         if (d.role === 'wall') {
           // gullies and rock faces
           g.lineWidth = Math.max(1, 2 * S);
-          for (let x = 4; x < c.width; x += 5) {
+          for (let x = 4; !pixel && x < c.width; x += 5) {
             const hg = yH - ridge[x]; if (hg < H * 0.05 || n(x * 0.37 + li * 5) < 0.58) continue;
             const len = hg * (0.22 + 0.5 * n(x * 0.11 + li)), y0 = ridge[x] + hg * 0.08;
             g.strokeStyle = `rgba(0,0,0,${0.1 + 0.12 * n(x * 0.7)})`; g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (n(x * 0.3) - 0.5) * 6 * S, y0 + len); g.stroke();
@@ -167,7 +169,7 @@
           g.lineWidth = 1.1 * k; g.beginPath(); g.moveTo(x0, dY - 0.02 * H); g.lineTo(x1, tY); g.quadraticCurveTo((x1 + x2) / 2, dY - 0.006 * H, x2, tY); g.lineTo(x3, dY - 0.02 * H); g.stroke();
           g.lineWidth = 0.6 * k; for (let hx = x1 + 10 * k; hx < x2; hx += 11 * k) { const tt = (hx - x1) / (x2 - x1), cy = (1 - tt) * (1 - tt) * tY + 2 * tt * (1 - tt) * (dY - 0.006 * H) + tt * tt * tY; g.beginPath(); g.moveTo(hx, cy); g.lineTo(hx, dY); g.stroke(); }
         }
-        g.beginPath(); for (let x = 0; x < c.width; x += 2) (x ? g.lineTo(x, ridge[x]) : g.moveTo(x, ridge[x])); g.lineWidth = Math.max(1, S * 1.3); g.strokeStyle = `rgba(140,225,225,${d.role === 'dist' ? 0.08 : 0.12 + (d.glow || 0.3) * 0.22})`; g.stroke();
+        g.beginPath(); for (let x = 0; x < c.width; x += 2) (x ? g.lineTo(x, ridge[x]) : g.moveTo(x, ridge[x])); g.lineWidth = Math.max(1, S * 1.3); g.strokeStyle = `rgba(150,235,230,${(pixel ? 2 : 1) * (d.role === 'dist' ? 0.08 : 0.12 + (d.glow || 0.3) * 0.22)})`; g.stroke();
         out.push(c);
       });
       return out;
@@ -245,7 +247,7 @@ void main() {
         g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
         glU = { R: g.getUniformLocation(pr, 'uR'), T: g.getUniformLocation(pr, 'uT'), A: g.getUniformLocation(pr, 'uAmp'), X: g.getUniformLocation(pr, 'uMx'), Y: g.getUniformLocation(pr, 'uMy') };
         g.uniform1i(g.getUniformLocation(pr, 'uLut'), 0);
-        glc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; buildGrid(); });
+        glc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); gl = null; if (!dead) buildGrid(); });
         gl = g;
       } catch (e) { gl = null; }
     }
@@ -513,14 +515,14 @@ void main() {
       drawGlint(g, shine); drawSpark(g, t, T, live, true);
 
       /* the water: the sky and the name mirrored in 3 px rows pushed sideways by chaotic waves */
-      const reflAmt = intro == null ? 1 : smooth(1.8, 3.4, T), strip = Math.max(3, Math.round(3 * S)), skyStrip = strip * 2, wr = Math.min(rh, 118 * sc), lim = rh * 0.85;
+      const reflAmt = intro == null ? 1 : smooth(1.8, 3.4, T), strip = pixel ? 1 : Math.max(3, Math.round(3 * S)), skyStrip = strip * 2, rs = pixel ? 2.4 * S : S, wr = Math.min(rh, 118 * sc), lim = rh * 0.85;
       for (let y = 0; y < lim; y += skyStrip) {
-        const dp = y / rh, off = Math.sin(y * 0.09 / S + t * 1.2) * (1.5 + dp * 9) * S + Math.sin(y * 0.031 / S - t * 0.7) * 3 * S + Math.sin(y * 0.27 / S + t * 2.3) * dp * 3 * S;
+        const dp = y / rh, off = Math.sin(y * 0.09 / rs + t * 1.2) * (1.5 + dp * 9) * rs + Math.sin(y * 0.031 / rs - t * 0.7) * 3 * rs + Math.sin(y * 0.27 / rs + t * 2.3) * dp * 3 * rs;
         ctx.globalAlpha = 0.5 * Math.pow(1 - dp, 1.15) * reflAmt; ctx.drawImage(refl, 0, y, W, skyStrip, off, yH + y, W, skyStrip);
       }
       for (let y = 0; y < wr; y += strip) {
         const dp = y / wr, sy = yH - y - strip - wb.y; if (sy < 0) break;
-        const off = Math.sin(y * 0.11 / S + t * 1.5) * (1 + dp * 10) * S + Math.sin(y * 0.37 / S - t * 2.1) * dp * 3 * S;
+        const off = Math.sin(y * 0.11 / rs + t * 1.5) * (1 + dp * 10) * rs + Math.sin(y * 0.37 / rs - t * 2.1) * dp * 3 * rs;
         ctx.globalAlpha = 0.4 * Math.pow(1 - dp, 1.25) * reflAmt; ctx.drawImage(wordC, 0, sy, wb.w, strip, wb.x + off, yH + y, wb.w, strip);
       }
       ctx.globalAlpha = 1;
@@ -554,7 +556,11 @@ void main() {
       if (fade < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fade})`; ctx.fillRect(0, 0, W, H); }
     }
 
-    return { resize, render, fjordName: FJORDS[fjordIx].name, get size() { return [W, H]; }, get yH() { return yH; }, get word() { return { x: wordX, base: wordBase, scale: wordScale }; } };
+    function destroy() {                                           // give the GPU contexts back (the page switches style by building a new renderer)
+      dead = true; const l = (g) => { try { const e = g && g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } catch (err) { /* already gone */ } };
+      const g1 = gl, g2 = dgl; gl = null; dgl = null; l(g1); l(g2);
+    }
+    return { resize, render, destroy, fjordName: FJORDS[fjordIx].name, get size() { return [W, H]; }, get yH() { return yH; }, get word() { return { x: wordX, base: wordBase, scale: wordScale }; } };
   }
 
   window.FjordlysArt = { create, DURATION: 6, FJORD_COUNT: FJORDS.length, FJORD_NAMES: FJORDS.map((f) => f.name) };

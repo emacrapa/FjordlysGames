@@ -170,3 +170,65 @@ h3{font-size:1.5rem}
   html{scroll-behavior:auto}
   .reveal,.fjord-name,.scroll{opacity:1;transform:none}
 }
+
+/* ── the style switch (classic / pixel / pastel) ── */
+.styles{position:absolute;z-index:3;right:clamp(18px,4vw,48px);bottom:16px;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(5,9,20,.55);opacity:0;animation:rise 1s var(--ease) 4.4s forwards}
+.styles button{font:600 .66rem var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--mist);background:none;border:0;border-radius:999px;padding:7px 13px;cursor:pointer;transition:color .2s,background .2s}
+.styles button:hover{color:var(--snow)}
+.styles button[aria-pressed=true]{background:rgba(255,255,255,.15);color:var(--snow)}
+@media (max-width:860px){
+  .scroll{display:none}
+  .styles{left:0;right:0;margin:0 auto;width:max-content;bottom:14px}
+  .fjord-name{left:0;right:0;bottom:62px;text-align:center}
+  .fjord-name::before{display:none}
+}
+canvas.px,img.px{image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ── pixel art look: hard edges, square corners, stepped shadows, a monospace voice ── */
+html[data-style=pixel]{--f-body:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;--f-head:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;--f-ui:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;--line:#23466a}
+html[data-style=pixel] body{-webkit-font-smoothing:none;font-size:1rem;line-height:1.7}
+html[data-style=pixel] h2{font-size:clamp(1.9rem,5vw,3.3rem);text-transform:uppercase;font-weight:700;letter-spacing:0}
+html[data-style=pixel] h3{text-transform:uppercase;letter-spacing:0;font-size:1.25rem}
+html[data-style=pixel] .studio-text .lead{font-weight:700;font-size:clamp(1.05rem,1.8vw,1.3rem)}
+html[data-style=pixel] .btn,html[data-style=pixel] .signup,html[data-style=pixel] .signup input[type=email],html[data-style=pixel] .consent input,html[data-style=pixel] .social a,html[data-style=pixel] .social .soon,html[data-style=pixel] .styles,html[data-style=pixel] .styles button,html[data-style=pixel] .skip,html[data-style=pixel] .status i{border-radius:0}
+html[data-style=pixel] .signup{border:3px solid #2d5a80;box-shadow:6px 6px 0 #0b1a2e;background:#08121f}
+html[data-style=pixel] .signup input[type=email]{border:3px solid #23466a;background:#03060d}
+html[data-style=pixel] .btn{border:3px solid #6f93b0;box-shadow:4px 4px 0 #02040a;transition:none}
+html[data-style=pixel] .btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 #02040a}
+html[data-style=pixel] .btn.primary{background:#46e0b8;border-color:#e2fff4;color:#03160f;box-shadow:4px 4px 0 #136356}
+html[data-style=pixel] .btn.primary:hover{box-shadow:2px 2px 0 #136356}
+html[data-style=pixel] .social a,html[data-style=pixel] .social .soon{border:2px solid #23466a;transition:none}
+html[data-style=pixel] .social a:hover{transform:none;background:#0d2038}
+html[data-style=pixel] .styles{border:3px solid #2d5a80;background:#050914;padding:2px;gap:0}
+html[data-style=pixel] .styles button[aria-pressed=true]{background:#46e0b8;color:#03160f}
+html[data-style=pixel] .nav.solid{background:#050914;border-bottom:3px solid #0d2038;box-shadow:none}
+html[data-style=pixel] .section.alt{background:#07101f;background-image:linear-gradient(45deg,rgba(125,255,201,.035) 25%,transparent 25%,transparent 75%,rgba(125,255,201,.035) 75%),linear-gradient(45deg,rgba(125,255,201,.035) 25%,transparent 25%,transparent 75%,rgba(125,255,201,.035) 75%);background-size:8px 8px;background-position:0 0,4px 4px;border-block:3px solid #0d2038}
+html[data-style=pixel] .defs div{border-top:2px dashed #23466a}html[data-style=pixel] .defs div:last-child{border-bottom:2px dashed #23466a}
+html[data-style=pixel] .mail{border-bottom:3px solid #46e0b8}
+html[data-style=pixel] .status i{animation:blink 1.2s steps(2) infinite;box-shadow:none}
+@keyframes blink{50%{opacity:.25}}
+html[data-style=pixel] .reveal{transition-timing-function:steps(6)}
+html[data-style=pixel] .footer{border-top:3px solid #0d2038}
+html[data-style=pixel] .foot-note{border-top:2px dashed #23466a}
+html[data-style=pixel] .fjord-name,html[data-style=pixel] .label{letter-spacing:.14em}
+
+/* ── pastel look: chalk and paper — a hand that wobbles, uneven borders, a serif voice, paper grain ── */
+html[data-style=pastel]{--f-head:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;--line:rgba(236,224,200,.26);--mist:#b9c3cf}
+html[data-style=pastel] h2,html[data-style=pastel] h3{font-style:italic;font-weight:400;letter-spacing:0}
+html[data-style=pastel] .studio-text .lead{font-style:italic;font-weight:400}
+html[data-style=pastel] .section{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .95  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+html[data-style=pastel] .section::before,html[data-style=pastel] .footer::before{content:"";position:absolute;inset:0;background-image:var(--grain,none);opacity:.08;pointer-events:none}
+html[data-style=pastel] .footer{position:relative}
+html[data-style=pastel] .footer::before{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .95  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+html[data-style=pastel] .wrap{position:relative}
+html[data-style=pastel] .section.alt{background:radial-gradient(60% 80% at 15% 0,rgba(88,242,178,.1),transparent 62%),radial-gradient(50% 70% at 90% 100%,rgba(139,108,255,.12),transparent 62%),#0a1124}
+html[data-style=pastel] .signup,html[data-style=pastel] .btn,html[data-style=pastel] .social a,html[data-style=pastel] .social .soon,html[data-style=pastel] .signup input[type=email]{border-radius:255px 14px 225px 14px/14px 225px 14px 255px;border-width:2px}
+html[data-style=pastel] .signup{border-radius:34px 14px 40px 12px/14px 36px 12px 40px;background:rgba(255,244,225,.045)}
+html[data-style=pastel] .signup input[type=email]{border-radius:26px 10px 28px 10px/10px 26px 10px 28px}
+html[data-style=pastel] .brand img,html[data-style=pastel] .foot-brand img{filter:url(#rough)}
+html[data-style=pastel] .btn.primary{box-shadow:none;background:linear-gradient(110deg,#7dffc9,#8fe0e6 55%,#b3a4ff)}
+html[data-style=pastel] .mail{border-bottom:0;text-decoration:underline wavy #58F2B2;text-decoration-thickness:2px;text-underline-offset:7px}
+html[data-style=pastel] .defs div{border-top:1px dashed var(--line)}html[data-style=pastel] .defs div:last-child{border-bottom:1px dashed var(--line)}
+html[data-style=pastel] .nav.solid{background:rgba(7,12,26,.95);box-shadow:0 1px 0 var(--line)}
+html[data-style=pastel] .styles{border-radius:30px 12px 28px 12px/12px 28px 12px 30px}
+html[data-style=pastel] .styles button{border-radius:20px 8px 18px 8px/8px 18px 8px 20px}
