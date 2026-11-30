@@ -74,7 +74,7 @@ export function windowDefs(p = 'w') {
 <filter id="${p}b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".035"/></filter><filter id="${p}b2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".06"/></filter>
 <clipPath id="${p}c"><circle r="1"/></clipPath>`;
 }
-export const CLIFF_L = 'M-1.1 .3V-.65L-.9 -.78L-.78 -.5L-.7 -.2L-.52 .05L-.42 .3Z', CLIFF_R = 'M1.1 .3V-.5L.95 -.62L.82 -.36L.72 -.1L.58 .08L.5 .3Z', RIDGE = 'M-1.1 .3V.12L-.7 .02L-.5 .14L-.25 -.04L0 .12L.3 .02L.55 .15L.8 -.02L1.1 .1V.3Z';
+export const CLIFF_L = 'M-1.1 .3V-.65L-.9 -.78L-.78 -.5L-.7 -.2L-.52 .05L-.42 .3Z', CLIFF_R = 'M1.1 .3V-.6L.92 -.74L.8 -.48L.7 -.2L.54 .05L.42 .3Z', RIDGE = 'M-1.1 .3V.12L-.7 .02L-.5 .14L-.25 -.04L0 .12L.3 .02L.55 .15L.8 -.02L1.1 .1V.3Z';
 /* a longship (dragon prow, sheer line, square sail, rigging) drawn in unit coordinates: width ≈ 1.2, waterline y = 0, keel +.12, mast top −.6.
    It is the one nod to games in the logo: a player in no hurry, under the light. */
 export const SHIP = {
@@ -97,10 +97,10 @@ export function windowBody(cx, cy, r, p = 'w', { detail = 1 } = {}) {
 <path d="M-1 -.02C-.7 -.12 -.4 .02 -.1 -.08S.6 -.1 1 -.04" fill="none" stroke="#c4ffe9" stroke-width=".06" filter="url(#${p}b)" opacity=".8"/>${star}
 <rect x="-1" y=".3" width="2" height=".8" fill="url(#${p}wt)"/>
 <g transform="translate(0 .6) scale(1 -1)" opacity=".5"><path d="${RIDGE}" fill="#16466a"/><path d="${CL}" fill="#050a16"/><path d="${CR}" fill="#050a16"/></g>
-<ellipse cx="0" cy=".52" rx=".4" ry=".07" fill="#46e0b8" opacity=".5" filter="url(#${p}b2)"/>${detail ? `<g transform="translate(.03 .3) scale(.62 -.62)" opacity=".55">${shipSvg(.5)}</g>` : ''}
+<ellipse cx="0" cy=".52" rx=".4" ry=".07" fill="#46e0b8" opacity=".5" filter="url(#${p}b2)"/>${detail ? `<g transform="translate(0 .3) scale(.62 -.62)" opacity=".55">${shipSvg(.5)}</g>` : ''}
 <path d="${RIDGE}" fill="#16466a"/><path d="${CL}" fill="#050a16"/><path d="${CR}" fill="#050a16"/>
-<path d="M-.9 -.78L-.78 -.5L-.7 -.2L-.52 .05L-.42 .3M.95 -.62L.82 -.36L.72 -.1L.58 .08L.5 .3" fill="none" stroke="#6fc6d6" stroke-width=".025" stroke-linejoin="round" opacity=".75"/>
-<rect x="-1" y=".298" width="2" height=".012" fill="#7dffc9" opacity=".5"/>${detail ? `<g transform="translate(.03 .3) scale(.62)">${shipSvg(1)}</g>` : ''}</g></g>`;
+<path d="M-.9 -.78L-.78 -.5L-.7 -.2L-.52 .05L-.42 .3M.92 -.74L.8 -.48L.7 -.2L.54 .05L.42 .3" fill="none" stroke="#6fc6d6" stroke-width=".025" stroke-linejoin="round" opacity=".75"/>
+<rect x="-1" y=".298" width="2" height=".012" fill="#7dffc9" opacity=".5"/>${detail ? `<g transform="translate(0 .3) scale(.62)">${shipSvg(1)}</g>` : ''}</g></g>`;
 }
 
 /** GAMES: monoline rounded caps matching the strokes */

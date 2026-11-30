@@ -110,21 +110,21 @@ $$('.reveal').forEach((el) => io.observe(el));
   use(style);
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) inst.render(20, {}); }, 200); });
   if (reduce) return;
-  let px = 0.5, py = 0.5, mx = 0.5, my = 0.5, running = true, last = 0, rect = hero.getBoundingClientRect(), slow = 0, cool = 0;
+  let lastMove = -1e5, px = 0.5, py = 0.5, mx = 0.5, my = 0.5, running = true, last = 0, rect = hero.getBoundingClientRect(), slow = 0, cool = 0;
   const upd = () => { rect = hero.getBoundingClientRect(); };
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
-  hero.addEventListener('pointermove', (e) => { px = (e.clientX - rect.left) / rect.width; py = (e.clientY - rect.top) / (rect.height * 0.78); }, { passive: true });
+  hero.addEventListener('pointermove', (e) => { lastMove = performance.now(); px = (e.clientX - rect.left) / rect.width; py = (e.clientY - rect.top) / (rect.height * 0.78); }, { passive: true });
   new IntersectionObserver(([en]) => { running = en.isIntersecting; last = 0; }, { threshold: 0 }).observe(hero);
   document.addEventListener('visibilitychange', () => { last = 0; });
   const frame = (now) => {
     requestAnimationFrame(frame);
     if (!running || document.hidden) return;
-    const dt = now - last; if (dt < 31) return;
+    const dt = now - last; if (dt < (now - lastMove < 900 ? 14 : 31)) return;                // 30 fps at rest, up to display rate while the pointer is moving the mountains
     const T0 = (now - t0) / 1000;
     if (T0 > 3 && last && dt > 70) slow++; else if (slow > 0 && dt < 45) slow--;               // only judged after start-up: a long run of really slow frames lowers the resolution a little (twice at most)
     last = now;
     if (slow > 25 && lowered < 2 && now - cool > 4000) { slow = 0; lowered++; quality = Math.max(0.7, quality * 0.85); cool = now; fit(); }
-    mx += (clamp01(px) - mx) * 0.2; my += (clamp01(py) - my) * 0.2;                         // smoothed pointer, both axes for the aurora
+    const ease = 1 - Math.exp(-Math.min(dt, 100) / 130); mx += (clamp01(px) - mx) * ease; my += (clamp01(py) - my) * ease;                         // smoothed pointer, both axes for the aurora
     const T = (now - t0) / 1000, k = inst.size[1] / 1080;
     inst.render(T + 20, { intro: T < 5.4 ? T : null, boats: T > 6, fast: true, mx, my, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });   // the mountains only drift sideways
   };

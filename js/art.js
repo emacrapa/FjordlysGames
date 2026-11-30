@@ -67,6 +67,24 @@
     { name: 'Tysfjord', snow: 0.35,                                                                // Stetind, the blunt granite tower, standing on a long mountain wall
       L: [[0, 0.32], [0.06, 0.34], [0.12, 0.32], [0.18, 0.25], [0.23, 0.15], [0.27, 0.07], [0.31, 0.02], [0.34, 0.005]],
       R: [[0.67, 0.005], [0.71, 0.035], [0.745, 0.09], [0.77, 0.17], [0.79, 0.26], [0.805, 0.33], [0.82, 0.375], [0.845, 0.385], [0.865, 0.37], [0.88, 0.32], [0.9, 0.25], [0.93, 0.21], [1, 0.2]] },
+    { name: 'Hjørundfjord', snow: 0.5,                                                             // the Sunnmøre Alps: sharp, jagged summits, Slogen on the left
+      L: [[0, 0.44], [0.03, 0.5], [0.06, 0.52], [0.085, 0.49], [0.11, 0.57], [0.135, 0.5], [0.16, 0.42], [0.2, 0.31], [0.24, 0.2], [0.28, 0.1], [0.32, 0.04], [0.36, 0.005]],
+      R: [[0.64, 0.005], [0.69, 0.05], [0.74, 0.14], [0.78, 0.26], [0.82, 0.38], [0.86, 0.46], [0.9, 0.5], [0.93, 0.47], [0.96, 0.52], [1, 0.5]] },
+    { name: 'Reinefjord', snow: 0.15,                                                              // Lofoten: small, steep, pointed mountains straight out of the sea
+      L: [[0, 0.3], [0.05, 0.34], [0.1, 0.4], [0.14, 0.5], [0.165, 0.42], [0.2, 0.38], [0.24, 0.26], [0.28, 0.14], [0.32, 0.06], [0.36, 0.005]],
+      R: [[0.62, 0.005], [0.66, 0.03], [0.7, 0.1], [0.74, 0.2], [0.77, 0.34], [0.79, 0.44], [0.815, 0.5], [0.84, 0.4], [0.88, 0.3], [0.93, 0.26], [1, 0.24]] },
+    { name: 'Nordfjord', snow: 0.1,                                                                // Hornelen: a vast wedge of rock with a high flat top, on the right
+      L: [[0, 0.36], [0.06, 0.4], [0.12, 0.38], [0.18, 0.3], [0.24, 0.19], [0.3, 0.09], [0.35, 0.03], [0.38, 0.005]],
+      R: [[0.66, 0.005], [0.7, 0.04], [0.74, 0.12], [0.78, 0.26], [0.81, 0.4], [0.835, 0.5], [0.87, 0.52], [0.92, 0.5], [1, 0.48]] },
+    { name: 'Aurlandsfjord', snow: 0.35,                                                           // narrow, deep, with high rounded plateaus above the walls
+      L: [[0, 0.5], [0.06, 0.52], [0.11, 0.5], [0.15, 0.42], [0.18, 0.3], [0.21, 0.2], [0.25, 0.11], [0.29, 0.045], [0.33, 0.005]],
+      R: [[0.67, 0.005], [0.71, 0.045], [0.75, 0.12], [0.79, 0.22], [0.82, 0.33], [0.85, 0.42], [0.89, 0.47], [0.94, 0.5], [1, 0.48]] },
+    { name: 'Ofotfjord', snow: 0.75,                                                                // Narvik: big arctic peaks with ice, a pyramid on the left
+      L: [[0, 0.46], [0.04, 0.5], [0.075, 0.56], [0.1, 0.52], [0.13, 0.45], [0.17, 0.36], [0.21, 0.25], [0.26, 0.14], [0.3, 0.07], [0.34, 0.02], [0.37, 0.005]],
+      R: [[0.63, 0.005], [0.68, 0.05], [0.73, 0.14], [0.77, 0.26], [0.81, 0.37], [0.84, 0.42], [0.87, 0.4], [0.9, 0.46], [0.94, 0.5], [1, 0.47]] },
+    { name: 'Altafjord', snow: 0.1,                                                                 // the far north: low, wide, rounded plateau mountains
+      L: [[0, 0.2], [0.08, 0.22], [0.16, 0.2], [0.24, 0.14], [0.3, 0.08], [0.36, 0.03], [0.4, 0.005]],
+      R: [[0.6, 0.005], [0.66, 0.03], [0.72, 0.08], [0.8, 0.15], [0.9, 0.2], [1, 0.21]] },
   ];
 
   /* 1-D value noise, ridged octaves → natural mountain silhouettes */
@@ -79,7 +97,7 @@
      - the logo letters, the spark and GAMES are drawn a second time on a small crisp overlay canvas (native resolution), so the rest can render at lower resolution;
      - the page lowers the render resolution by itself when frames get slow (see app.js). */
   /* steepest wall slope per fjord, as rise over run on screen (1.2 is about 50 degrees) */
-  const CAP = { Geirangerfjord: 1.38, Lysefjord: 2.2, 'Nærøyfjord': 1.6, Sognefjord: 0.84, Hardangerfjord: 0.84, Romsdalsfjord: 1.48, Lyngenfjord: 1.28, Trollfjord: 1.6, Tysfjord: 1.25 };
+  const CAP = { Geirangerfjord: 1.38, Lysefjord: 2.2, 'Nærøyfjord': 1.6, Sognefjord: 0.84, Hardangerfjord: 0.84, Romsdalsfjord: 1.48, Lyngenfjord: 1.28, Trollfjord: 1.6, Tysfjord: 1.25, 'Hjørundfjord': 1.5, Reinefjord: 1.7, Nordfjord: 1.9, Aurlandsfjord: 1.45, Ofotfjord: 1.3, Altafjord: 0.75 };
   function create(canvas, { layout = 'hero', seed = 11, fjord = 0, fg = null, pixel = false } = {}) {
     let dead = false;
     const fjordIx = ((fjord % FJORDS.length) + FJORDS.length) % FJORDS.length;
@@ -338,8 +356,8 @@ void main() {
       if (!fast) { g.globalAlpha = 0.3; g.drawImage(src, -W * 0.03, -yH * 0.05, W * 1.06, yH * 1.1); }                 // a wider, fainter copy: the haze (skipped when the page is in fast mode)
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       const hg = g.createLinearGradient(0, yH - 140 * S, 0, yH); hg.addColorStop(0, 'rgba(60,180,190,0)'); hg.addColorStop(1, `rgba(60,170,190,${0.16 * amp})`); g.fillStyle = hg; g.fillRect(0, yH - 140 * S, W, 140 * S);
-      const key = par ? par.map((v) => Math.round(v)).join(',') : '0';
-      if (key !== mcKey) { mcKey = key; mcCtx.clearRect(0, 0, W, yH); mount.forEach((m, i) => { mcCtx.drawImage(m, -100 + (par ? Math.round(par[Math.max(0, i - 1)] * (i === 0 ? 0.4 : 1)) : 0), 0); }); }
+      const key = par ? par.map((v) => Math.round(v * 20)).join(',') : '0';                      // sub-pixel steps: the layers glide instead of jumping a whole pixel
+      if (key !== mcKey) { mcKey = key; mcCtx.clearRect(0, 0, W, yH); mount.forEach((m, i) => { mcCtx.drawImage(m, -100 + (par ? par[Math.max(0, i - 1)] * (i === 0 ? 0.4 : 1) : 0), 0); }); }
       g.drawImage(mcomp, 0, 0);
     }
 
@@ -391,11 +409,11 @@ void main() {
       vec3 c0 = vec3(0.616, 1.0, 0.847), c1 = vec3(0.275, 0.878, 0.722), c2 = vec3(0.553, 0.482, 1.0);
       vec3 col = t < 0.45 ? mix(c0, c1, t / 0.45) : mix(c1, c2, clamp((t - 0.45) / 0.35, 0.0, 1.0));
       float ray = (0.7 + 0.3 * (0.5 + 0.5 * sin(x * 0.85 + 1.7 * sin(x * 0.13 + uPh * 0.6)))) * (0.9 + 0.1 * sin(x * 3.1 + uPh));
-      float a = 0.9 * sm(0.0, px * 1.5, d) * (1.0 - sm(0.5, 1.0, u)) * mix(1.0, ray, sm(0.03, 0.55, u));
+      float a = 0.9 * sm(0.0, px * 1.5, d) * (1.0 - sm(0.5, 1.0, u)) * mix(1.0, ray, sm(0.03, 0.55, u)) * sm(0.6, 7.0, h);
       c = col * a; A = a;
     }
   }
-  float edge = (x > 6.0 && x < uWd - 6.0) ? r : 0.0;
+  float edge = r * sm(0.0, 95.0, x) * sm(uWd, uWd - 95.0, x);
   float la = 0.72 * edge * exp(-pow(d / 1.5, 2.0));
   c = c * (1.0 - la) + vec3(0.77, 1.0, 0.914) * la; A = A * (1.0 - la) + la;
   float lo = d < 0.0 ? 0.2 * edge * exp(d / 3.5) : 0.0;
@@ -467,7 +485,7 @@ void main() {
       g.save(); g.translate(0, 0.6); g.scale(1, -1); g.globalAlpha = alpha * 0.5; g.fillStyle = '#16466a'; g.fill(WIN.ridge); g.fillStyle = '#050a16'; g.fill(WIN.l); g.fill(WIN.r); g.restore();
       g.globalAlpha = alpha * 0.4; g.fillStyle = '#46e0b8'; g.beginPath(); g.ellipse(0, 0.52 + 0.015 * Math.sin(t * 2), 0.4, 0.06, 0, 0, TAU); g.fill();
       g.globalAlpha = alpha; g.fillStyle = '#16466a'; g.fill(WIN.ridge); g.fillStyle = '#050a16'; g.fill(WIN.l); g.fill(WIN.r);
-      const bob = 0.008 * Math.sin(t * 1.6), sx = 0.03 + 0.02 * Math.sin(t * 0.4);
+      const bob = 0.008 * Math.sin(t * 1.6), sx = 0;
       g.save(); g.translate(sx, 0.3 - bob); g.scale(0.62, -0.62); drawBoat(g, BOATS[0], alpha * 0.3); g.restore();
       g.save(); g.translate(sx, 0.3 + bob); g.scale(0.62, 0.62); drawBoat(g, BOATS[0], alpha); g.restore();
       g.lineJoin = 'round'; g.lineWidth = 0.025; g.strokeStyle = 'rgba(111,198,214,.75)'; g.stroke(WIN.l); g.stroke(WIN.r);
