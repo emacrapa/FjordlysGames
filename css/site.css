@@ -158,7 +158,7 @@ h3{font-size:1.5rem}
   .defs div{grid-template-columns:4.5rem 1fr}
   .foot{grid-template-columns:1fr}.foot-links{justify-content:flex-start}
   .facts{grid-template-columns:7rem 1fr}
-  .fjord-name{bottom:62px}
+  .fjord-name{bottom:12px}
 }
 @media (max-width:560px){
   .brand-sub{display:none}
@@ -179,7 +179,7 @@ h3{font-size:1.5rem}
 @media (max-width:860px){
   .scroll{display:none}
   .styles{left:0;right:0;margin:0 auto;width:max-content;bottom:14px}
-  .fjord-name{left:0;right:0;bottom:62px;text-align:center}
+  .fjord-name{left:0;right:0;bottom:12px;text-align:center}
   .fjord-name::before{display:none}
 }
 canvas.px,img.px{image-rendering:pixelated;image-rendering:crisp-edges}
