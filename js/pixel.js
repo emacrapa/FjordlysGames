@@ -519,13 +519,13 @@
       return sails;
     }
 
-    function boats(t) {
+    function boats(t, shift) {                    // shift: how far the near shore has slid with the pointer, in screen pixels
       const rh = H - yH;
       for (const { k, spawn, type, dir, dur, y0 } of [...traffic(t)].sort((a, b) => a.y0 - b.y0)) {       // the nearer ones are drawn last
         const u = (t - spawn) / dur; if (u < 0 || u > 1) continue;
         const spr = BOATS[type], x = (dir > 0 ? -spr.width + u * (W + spr.width * 2) - spr.width / 2 : W + spr.width / 2 - u * (W + spr.width * 2)), bob = Math.sin(t * 1.7 + k) > 0.3 ? 1 : 0;
         const base = yH + Math.round(rh * (fadeC ? 0.46 + 0.18 * y0 : 0.52 + 0.3 * y0)) + bob;
-        out.save(); out.translate(Math.round(x * ds), base * ds); if (dir < 0) out.scale(-1, 1);
+        out.save(); out.translate(Math.round(x * ds) + Math.round(shift * (1.15 + 0.35 * y0)), base * ds);      // closer than the shore, so they slide a bit more (the nearest lane most) if (dir < 0) out.scale(-1, 1);
         const w = spr.width * ds, h = spr.height * ds;
         for (let row = 0; row < Math.min(spr.height, 14, fadeC ? H - base - 8 : 99); row++) {                                    // its reflection, broken into wavering rows
           out.globalAlpha = 0.34 * (1 - row / 15);
@@ -584,7 +584,7 @@
         out.globalAlpha = 0.26 * (1 - row / 12) * refl; out.drawImage(titleC, 0, src, TW, 1, (left - M + off) * ds, (yH + 9 + row) * ds, TW * ds, ds);
       }
       out.globalAlpha = 1;
-      if (o.boats) boats(t);                                 // order on the water: the name's reflection, then the boats, then the name and GAMES on top
+      if (o.boats) boats(t, devOff[3]);                                 // order on the water: the name's reflection, then the boats, then the name and GAMES on top
       out.drawImage(titleC, (left - M) * ds, (top - M) * ds, TW * ds, TH * ds);
       const gk = intro == null ? 1 : smooth(3.2, 4.0, T);
       if (gk > 0 && o.games !== false) { const shown = Math.round(GW * gk); out.drawImage(gamesC, 0, 0, shown, GH, Math.floor((W - GW) / 2) * ds, (yH + 20) * ds, shown * ds, GH * ds); }
