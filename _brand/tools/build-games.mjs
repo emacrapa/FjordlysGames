@@ -13,7 +13,7 @@ function page(g) {
   const facts = [['Genre', g.genre], ['Platforms', g.platforms], ['Release', g.release]].filter(([, v]) => v);
   const cover = g.cover ? `<div class="cover game-cover" style="background-image:url('${esc(abs(g.cover))}')" role="img" aria-label="${esc(g.title)}"></div>` : '<div class="cover empty game-cover" role="img" aria-label="No pictures yet"></div>';
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-style="pixel">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,15 +21,17 @@ function page(g) {
 <meta name="description" content="${esc(g.summary)}">
 <meta name="theme-color" content="#050914">
 <link rel="canonical" href="${SITE}/games/${g.slug}.html">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/pixel/mark.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/pixel/apple-touch.png">
+<link rel="preload" href="../fonts/FjordlysPixel.ttf" as="font" type="font/ttf" crossorigin>
 <meta property="og:title" content="${esc(g.title)} — Fjordlys Games">
 <meta property="og:description" content="${esc(g.summary)}">
-<meta property="og:image" content="${SITE}/${g.cover && !/^https?:/.test(g.cover) ? g.cover : 'assets/og-image.png'}">
+<meta property="og:image" content="${SITE}/${g.cover && !/^https?:/.test(g.cover) ? g.cover : 'assets/pixel/og.png'}">
 <link rel="stylesheet" href="../css/site.css">
 </head>
 <body class="doc-page">
 <header class="nav doc-nav">
-  <a class="brand" href="../" aria-label="Fjordlys Games, home"><img src="../assets/logo/wordmark-plain-light.svg" alt="Fjordlys" height="34"><span class="brand-sub">Games</span></a>
+  <a class="brand" href="../" aria-label="Fjordlys Games, home"><img class="px" src="../assets/pixel/logo.png" alt="Fjordlys" height="45"><span class="brand-sub">Games</span></a>
   <nav aria-label="Main"><a href="../#studio">Studio</a><a href="../#games">Games</a><a href="../#contact">Contact</a></nav>
 </header>
 <main class="wrap game">
@@ -45,7 +47,7 @@ ${g.screenshots.length ? `  <h2>Screenshots</h2>\n  <div class="shots">${g.scree
 </main>
 <footer class="footer">
   <div class="wrap foot">
-    <div class="foot-brand"><img src="../assets/logo/mark.svg" alt="" width="56" height="56"><p>Fjordlys Games<br><span>Independent game studio</span></p></div>
+    <div class="foot-brand"><img class="px" src="../assets/pixel/mark.png" alt="" width="48" height="48"><p>Fjordlys Games<br><span>Independent game studio</span></p></div>
     <nav class="foot-links" aria-label="Footer"><a href="../">Home</a><a href="../press.html">Press kit</a><a href="../privacy.html">Privacy &amp; cookies</a></nav>
     <p class="foot-note">&copy; <span data-year>2026</span> Fjordlys Games.<span data-legal></span></p>
   </div>

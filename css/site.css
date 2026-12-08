@@ -262,7 +262,7 @@ html[data-style=pixel] .foot-note{border-top:4px dotted #24406a}
 @media (max-width:640px){
   html[data-style=pixel] h1,html[data-style=pixel] h2{font-size:32px}
   html[data-style=pixel] .nav nav{gap:12px;letter-spacing:0}
-  html[data-style=pixel] .brand img.px{height:30px}
+  html[data-style=pixel] .brand img.px{height:30px;image-rendering:auto}                       /* a non-whole reduction looks cleaner smoothed */
   html[data-style=pixel] .mail{font-size:16px}
 }
 

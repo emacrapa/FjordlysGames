@@ -82,22 +82,19 @@ $$('.reveal').forEach((el) => io.observe(el));
   const store = { get: () => { try { return localStorage.getItem('fj-style'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('fj-style', v); } catch { /* storage blocked: fine */ } } };
   let ix = Math.floor(Math.random() * FjordlysArt.FJORD_COUNT);
   try { const prev = +sessionStorage.getItem('fjord'); if (ix === prev) ix = (ix + 1) % FjordlysArt.FJORD_COUNT; sessionStorage.setItem('fjord', ix); } catch { /* storage blocked: fine */ }
-  const SWITCH = !!CONFIG.styleSwitch;                                                           // off: only the classic look is offered
-  const asked = new URLSearchParams(location.search).get('style');                              // ?style=pixel always works, also with the switch off
-  let style = asked || (SWITCH ? store.get() : null);
-  if (!NAMES.includes(style)) style = 'classic';
+  const SWITCH = !!CONFIG.styleSwitch;                                                           // off: visitors only ever see CONFIG.look
+  let style = SWITCH ? (new URLSearchParams(location.search).get('style') || store.get()) : null;
+  if (!NAMES.includes(style)) style = CONFIG.look;
   const touch = matchMedia('(pointer: coarse)').matches;                                       // phones and tablets start a little lower; desktops at full quality
   let cv = $('#scene'), inst = null, quality = touch ? 0.85 : 1, cw = 0, ch = 0, t0 = performance.now(), lowered = 0;
 
-  /* the small logos in the page follow the look: the hand-set pixel logo for pixel art, a shaky edge for pastel (css) */
-  const brandImg = $('.brand img'), footImg = $('.foot-brand img'), icon = $('link[rel="icon"][type="image/svg+xml"]');
-  const origSrc = new Map([[brandImg, brandImg && brandImg.getAttribute('src')], [footImg, footImg && footImg.getAttribute('src')]]), origIcon = icon && icon.getAttribute('href');
+  /* the small logos in the page follow the look (the page itself ships with the pixel ones) */
+  const brandImg = $('.brand img'), footImg = $('.foot-brand img'), icon = $('link[rel="icon"]');
+  const LOGOS = { pixel: ['assets/pixel/logo.png', 'assets/pixel/mark.png', 'assets/pixel/mark.png'], other: ['assets/logo/wordmark-plain-light.svg', 'assets/logo/mark.svg', 'favicon.svg'] };
   const restyleLogos = (name) => {
-    const pix = name === 'pixel' && window.FjordlysPixel;
-    const put = (img, url) => { if (!img) return; img.src = url || origSrc.get(img); img.classList.toggle('px', !!url); };
-    const mark = pix ? FjordlysPixel.mark().toDataURL() : null;
-    put(brandImg, pix ? FjordlysPixel.logo().toDataURL() : null); put(footImg, mark);
-    if (icon) icon.setAttribute('href', mark || origIcon);
+    const set = LOGOS[name === 'pixel' ? 'pixel' : 'other'];
+    [brandImg, footImg].forEach((img, i) => { if (!img) return; if (img.getAttribute('src') !== set[i]) img.src = set[i]; img.classList.toggle('px', name === 'pixel'); });
+    if (icon && icon.getAttribute('href') !== set[2]) { icon.type = name === 'pixel' ? 'image/png' : 'image/svg+xml'; icon.setAttribute('href', set[2]); }
   };
 
   const mount = () => { const c = document.createElement('canvas'); c.id = 'scene'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', cv.getAttribute('aria-label') || ''); cv.replaceWith(c); cv = c; };

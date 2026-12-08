@@ -11,6 +11,7 @@ export const CONFIG = {
     { name: 'YouTube',   url: '' },
     { name: 'Discord',   url: '' },
   ],
-  styleSwitch: true,                       // true shows the Classic / Pixel switch in the hero; classic is the default look
+  look: 'pixel',                           // the look of the site: 'pixel' (or 'classic', kept in the code but not offered to visitors)
+  styleSwitch: false,                      // true shows a Classic / Pixel switch in the hero and allows ?style= in the address (for previews)
   legal: '',                               // optional line for the footer and privacy policy, e.g. 'Fjordlys Games · Name Surname · Via … · P.IVA …' (required for a registered business in Italy/EU)
 };
