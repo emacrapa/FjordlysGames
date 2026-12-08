@@ -260,7 +260,7 @@
   /* waterfalls, where a fjord is known for them: [position across the picture, width in art pixels]. Geiranger has the Seven Sisters: one broad, two thin. */
   const FALLS = { Geirangerfjord: [[0.115, 7], [0.045, 3], [0.19, 4]], 'Nærøyfjord': [[0.13, 6], [0.87, 4]] };
 
-  function create(canvas, { fjord = 0, seed = 11, blend = null } = {}) {
+  function create(canvas, { fjord = 0, seed = 11, blend = null, fleet = null } = {}) {
     const ix = ((fjord % Art.FJORDS.length) + Art.FJORDS.length) % Art.FJORDS.length, F = Art.FJORDS[ix];
     const out = canvas.getContext('2d', { alpha: false });
     let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0, falls = [];
@@ -479,11 +479,47 @@
       skyX.putImageData(skyImg, 0, 0);
     }
 
+    /* Which boats are out at time t. With a fleet number (the website passes a random one on every load) kinds, directions, lanes and positions
+       differ each visit: one to three boats are already under way when the page opens, later ones sail in from outside the picture.
+       Without it (stills, video) the traffic is always the same. */
+    let sails = null, nextAt = 0, dice = null, lastType = 0;
+    const OPEN = 20;                                                          // the time value of the first frame
+    function traffic(t) {
+      if (fleet == null) {
+        const SLOT = 24, list = [];
+        for (let k = Math.floor(t / SLOT) - 3; k <= Math.floor(t / SLOT); k++) {
+          const r = Art.rng(k * 977 + 13), spawn = k * SLOT + r() * 16, type = (r() * 3) | 0, dir = r() < 0.5 ? 1 : -1, dur = 52 + r() * 34, y0 = r(), ok = r() < 0.8;
+          if (ok) list.push({ k, spawn, type, dir, dur, y0 });
+        }
+        return list;
+      }
+      let id = 0;
+      const boat = (type, dir, dur, spawn) => ({ k: ++id + Math.floor(spawn), type, dir, dur, spawn, y0: dice() });
+      if (!sails) {
+        dice = Art.rng((Math.imul(fleet >>> 0, 2654435761) ^ 0x5bd1e995) >>> 0); for (let i = 0; i < 8; i++) dice();
+        const kinds = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+        const q = dice(), n = q < 0.18 ? 1 : q < 0.82 ? 2 : 3, side = dice() < 0.5;
+        sails = [];
+        for (let i = 0; i < n; i++) {                                          // already out: spread across the water, not on top of each other
+          const at = n === 1 ? 0.1 + dice() * 0.8 : n === 2 ? (i === (side ? 0 : 1) ? 0.08 : 0.64) + dice() * 0.28 : [0.06, 0.4, 0.74][i] + dice() * 0.2;
+          const dir = dice() < 0.5 ? 1 : -1, dur = 52 + dice() * 34;
+          sails.push(boat(kinds[i], dir, dur, OPEN - (dir > 0 ? at : 1 - at) * dur));
+        }
+        lastType = kinds[n - 1]; nextAt = OPEN + 7 + dice() * 18;
+      }
+      while (nextAt <= t) {                                                    // new arrivals, never the same kind twice in a row
+        lastType = (lastType + 1 + Math.floor(dice() * 2)) % 3;
+        sails.push(boat(lastType, dice() < 0.5 ? 1 : -1, 52 + dice() * 34, nextAt));
+        nextAt += 16 + dice() * 24;
+      }
+      sails = sails.filter((b) => t - b.spawn <= b.dur);
+      return sails;
+    }
+
     function boats(t) {
-      const SLOT = 24, rh = H - yH;
-      for (let k = Math.floor(t / SLOT) - 3; k <= Math.floor(t / SLOT); k++) {
-        const r = Art.rng(k * 977 + 13), spawn = k * SLOT + r() * 16, type = (r() * 3) | 0, dir = r() < 0.5 ? 1 : -1, dur = 52 + r() * 34, y0 = r(), ok = r() < 0.8;
-        const u = (t - spawn) / dur; if (!ok || u < 0 || u > 1) continue;
+      const rh = H - yH;
+      for (const { k, spawn, type, dir, dur, y0 } of [...traffic(t)].sort((a, b) => a.y0 - b.y0)) {       // the nearer ones are drawn last
+        const u = (t - spawn) / dur; if (u < 0 || u > 1) continue;
         const spr = BOATS[type], x = (dir > 0 ? -spr.width + u * (W + spr.width * 2) - spr.width / 2 : W + spr.width / 2 - u * (W + spr.width * 2)), bob = Math.sin(t * 1.7 + k) > 0.3 ? 1 : 0;
         const base = yH + Math.round(rh * (fadeC ? 0.46 + 0.18 * y0 : 0.52 + 0.3 * y0)) + bob;
         out.save(); out.translate(Math.round(x * ds), base * ds); if (dir < 0) out.scale(-1, 1);
