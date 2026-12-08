@@ -570,7 +570,6 @@
       drawFalls(t, devOff[3]);
       water(t, amp, artOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
       if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
-      if (o.boats) boats(t);
 
       const left = Math.floor((W - LW) / 2), top = yH - 31;                       // the baseline of the name rests on the waterline
       paintDrape(drapeImg, t, T); drapeX.putImageData(drapeImg, 0, 0);
@@ -585,6 +584,7 @@
         out.globalAlpha = 0.26 * (1 - row / 12) * refl; out.drawImage(titleC, 0, src, TW, 1, (left - M + off) * ds, (yH + 9 + row) * ds, TW * ds, ds);
       }
       out.globalAlpha = 1;
+      if (o.boats) boats(t);                                 // order on the water: the name's reflection, then the boats, then the name and GAMES on top
       out.drawImage(titleC, (left - M) * ds, (top - M) * ds, TW * ds, TH * ds);
       const gk = intro == null ? 1 : smooth(3.2, 4.0, T);
       if (gk > 0 && o.games !== false) { const shown = Math.round(GW * gk); out.drawImage(gamesC, 0, 0, shown, GH, Math.floor((W - GW) / 2) * ds, (yH + 20) * ds, shown * ds, GH * ds); }
