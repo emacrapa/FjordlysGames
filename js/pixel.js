@@ -241,9 +241,9 @@
     sprite(['.......c.......', '......cCc......', '.....cCkCc.....', '....cCkkkCc....', '...cCCCCCCCc...', '..RRRRRRRRRRRRR', '..RYRRYRRRRYRYR', '..RYRRYRRrRYRYR', '..RRRRRRRrRRRRR', '..rrrrrrrrrrrrr'], { ...BC, k: '#5a3f6e' }),   // long house
   ];
   const NAUST = sprite(['.....c.....', '....cCc....', '...cCkCc...', '..cCkkkCc..', '.cCCCCCCCc.', '.RRRoooRRR.', '.RRoooooRR.', '.RRoooooRR.', '.rroooooRr.'], { ...BC, k: '#2f2744', R: '#a23631', r: '#6d2226' });   // boathouse: no lamp, a dark door
-  const CHURCH = sprite(['.....y.....', '....yyy....', '.....y.....', '.....k.....', '....kkk....', '....ccc....', '....cYc....', '...kkkkk...', '..kkkkkkk..', '.kkkkkkkkk.', '.ccccccccc.', '.cYccccCYc.', '.cYccoccYc.', '.ccccocccc.', '.CCCCoCCCC.'], { ...BC, k: '#33406a' });
+  const TALL = sprite(['.....c.....', '....cCc....', '...cCkCc...', '..cCkkkCc..', '.cCCCCCCCc.', '..ccccccc..', '..cYcccYc..', '..ccccccc..', '..cYcocYc..', '..cccoccc..', '..CCCoCCC..'], { ...BC, k: '#33406a' });      // a two-storey white house
   const JETTY = sprite(['LLLLLLLLLLLLLL', '.m...m...m...m', '.m...m...m...m'], BC);
-  /* each fjord has its own village: [houses on the left, houses on the right, church, boathouses] — same order as FjordlysArt.FJORDS */
+  /* each fjord has its own village: [houses on the left, houses on the right, a tall white house, boathouses] — same order as FjordlysArt.FJORDS */
   const VILLAGES = [[1, 4, 1, 1], [1, 0, 0, 1], [0, 2, 0, 1], [4, 2, 1, 0], [2, 5, 1, 1], [1, 3, 0, 0], [2, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 0], [0, 3, 1, 0], [5, 4, 0, 3], [3, 0, 0, 1], [0, 4, 1, 1], [2, 3, 0, 2], [4, 1, 0, 0]];
 
   /* ═════════ the scene ═════════ */
@@ -352,13 +352,13 @@
     }
 
     function village(g, T) {
-      const rnd = Art.rng(ix * 7919 + 331), plan = VILLAGES[ix % VILLAGES.length], [nl, nr, church, boathouses] = plan;
+      const rnd = Art.rng(ix * 7919 + 331), plan = VILLAGES[ix % VILLAGES.length], [nl, nr, tall, boathouses] = plan;
       for (let i = 0; i < 6; i++) rnd();
       const built = [];
       [[-1, nl], [1, nr]].forEach(([side, count]) => {
         const edge = side < 0 ? Math.floor((W - LW) / 2) - 5 : Math.floor((W + LW) / 2) + 5, room = side < 0 ? edge - 1 : W - 1 - edge;
         const list = Array.from({ length: count }, () => HOUSES[Math.floor(rnd() * HOUSES.length)]);
-        if (church && count > 0 && count >= Math.max(nl, nr)) list.splice(Math.floor(rnd() * (list.length + 1)), 0, CHURCH);
+        if (tall && count > 0 && count >= Math.max(nl, nr)) list.splice(Math.floor(rnd() * (list.length + 1)), 0, TALL);
         const sheds = side < 0 ? Math.ceil(boathouses / 2) : Math.floor(boathouses / 2);
         for (let i = 0; i < sheds; i++) list.splice(Math.floor(rnd() * (list.length + 1)), 0, NAUST);
         let x = edge + side * Math.floor(rnd() * room * (count > 3 ? 0.1 : 0.45)), high = rnd() < 0.5;
