@@ -98,6 +98,48 @@
      - the page lowers the render resolution by itself when frames get slow (see app.js). */
   /* steepest wall slope per fjord, as rise over run on screen (1.2 is about 50 degrees) */
   const CAP = { Geirangerfjord: 1.38, Lysefjord: 2.2, 'Nærøyfjord': 1.6, Sognefjord: 0.84, Hardangerfjord: 0.84, Romsdalsfjord: 1.48, Lyngenfjord: 1.28, Trollfjord: 1.6, Tysfjord: 1.25, 'Hjørundfjord': 1.5, Reinefjord: 1.7, Nordfjord: 1.9, Aurlandsfjord: 1.45, Ofotfjord: 1.3, Altafjord: 0.75 };
+  /* the skyline of a fjord, shared by every look: for each of the four layers (far end, two headlands, near wall) the y of the ridge at every column.
+     W, H = picture size, yH = waterline, M = extra margin on both sides (for parallax). */
+  function fjordRidges(fjordIx, seed, W, H, yH, M) {
+    const F = FJORDS[fjordIx], S = H / 1080, K = [1, 0.5, 0.75, 1], HS = [1, 0.5, 0.75, 1];
+    const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p) => [p[0], p[1]]));
+    const N = 512, base = new Float32Array(N + 1); for (let i = 0; i <= N; i++) base[i] = prof(i / N);
+    const blur = (r) => { const o = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { let s = 0; for (let j = i - r; j <= i + r; j++) s += base[Math.min(N, Math.max(0, j))]; o[i] = s / (2 * r + 1); } return o; };
+    const soft = [null, blur(34), blur(18), base];
+    const summits = (li) => { const r = rng(seed * 131 + li * 7919 + fjordIx * 31 + 5), o = []; for (let s = 0; s < 2; s++) { const cnt = 1 + (r() < 0.55 ? 1 : 0); for (let q = 0; q < cnt; q++) o.push({ c: s ? 0.6 + r() * 0.36 : 0.04 + r() * 0.36, w: 0.022 + r() * 0.04, a: 0.06 + r() * 0.1 }); } return o; };
+    const SH = [0, 0.04, -0.03, 0], sm = [null, summits(1), summits(2), null];
+    return [0, 1, 2, 3].map((li) => {
+      const n = noise1(seed * 31 + li * 977), width = W + M * 2, ridge = new Float32Array(width); let minY = yH;
+      for (let x = 0; x < width; x++) {
+        const u = (x - M) / W; let h;
+        if (li === 0) {                                  // the far end of the fjord: low pale mountains, plus a glacier dome if there is one
+          h = 0.012 + 0.03 * (0.5 * n(u * 7 + 3) + 0.5 * n(u * 19 + 1)) + (F.dome ? F.dome.h * Math.exp(-Math.pow((u - F.dome.x) / F.dome.w, 2)) * (0.85 + 0.15 * n(u * 30)) : 0);
+        } else {
+          const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5 + SH[li]) / K[li]));
+          if (li === 3) h = prof(src);
+          else {
+            const fi = src * N, i0 = Math.min(N - 1, fi | 0), e = soft[li][i0] + (soft[li][i0 + 1] - soft[li][i0]) * (fi - i0);
+            h = e * (1 + 0.32 * (n(u * 4.4 + li * 7.7) - 0.5));
+            for (const b of sm[li]) h += b.a * Math.exp(-Math.pow(Math.abs(u - b.c) / b.w, 1.4)) * smooth(0.05, 0.16, e);
+          }
+          h *= HS[li]; if (h > 0.012) h += (n(u * 41 + li * 3.1) - 0.5) * 0.005 * HS[li] + (n(u * 9 + li * 2.3) - 0.5) * 0.012 * HS[li];
+          h = Math.max(0.002, h);
+        }
+        ridge[x] = yH - H * h; if (ridge[x] < minY) minY = ridge[x];
+      }
+      if (li > 0) {                                      // no wall is steeper than rock can stand: cap the slope (in screen pixels), then round the shoulders a little
+        const hh = new Float32Array(width), cap = CAP[F.name] || 1.2;
+        for (let q = 0; q < width; q++) hh[q] = yH - ridge[q];
+        for (let q = 1; q < width; q++) hh[q] = Math.min(hh[q], hh[q - 1] + cap);
+        for (let q = width - 2; q >= 0; q--) hh[q] = Math.min(hh[q], hh[q + 1] + cap);
+        const rad = Math.max(2, Math.round(5 * S + 2)), tmp = new Float32Array(width);
+        for (let pass = 0; pass < 2; pass++) { let acc = 0; for (let q = -rad; q <= rad; q++) acc += hh[Math.min(width - 1, Math.max(0, q))]; for (let q = 0; q < width; q++) { tmp[q] = acc / (2 * rad + 1); acc += hh[Math.min(width - 1, q + rad + 1)] - hh[Math.max(0, q - rad)]; } hh.set(tmp); }
+        minY = yH; for (let q = 0; q < width; q++) { const rg = Math.min(1, hh[q] / (40 * S + 10)); ridge[q] = yH - Math.max(2, hh[q] + rg * ((n(q * 0.045 + li * 3) - 0.5) * 10 * S + (n(q * 0.19 + li) - 0.5) * 3.6 * S)); if (ridge[q] < minY) minY = ridge[q]; }
+      }
+      return { n, ridge, minY };
+    });
+  }
+
   function create(canvas, { layout = 'hero', seed = 11, fjord = 0, fg = null, pixel = false } = {}) {
     let dead = false;
     const fjordIx = ((fjord % FJORDS.length) + FJORDS.length) % FJORDS.length;
@@ -122,42 +164,11 @@
         { role: 'wall', k: 1, hs: 1, top: '#060d19', bot: '#03060d', glow: 0.14, mist: 0.1, snowK: 1 },
       ];
       if (pixel) { layers[1].top = '#315f90'; layers[1].bot = '#173d66'; layers[2].top = '#1c4272'; layers[2].bot = '#0e2c4e'; layers[3].top = '#0b2040'; layers[3].bot = '#061426'; }
-      const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p) => [p[0], p[1]]));
-      const N = 512, base = new Float32Array(N + 1); for (let i = 0; i <= N; i++) base[i] = prof(i / N);
-      const blur = (r) => { const o = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { let s = 0; for (let j = i - r; j <= i + r; j++) s += base[Math.min(N, Math.max(0, j))]; o[i] = s / (2 * r + 1); } return o; };
-      const soft = [null, blur(34), blur(18), base];
-      const summits = (li) => { const r = rng(seed * 131 + li * 7919 + fjordIx * 31 + 5), o = []; for (let s = 0; s < 2; s++) { const cnt = 1 + (r() < 0.55 ? 1 : 0); for (let q = 0; q < cnt; q++) o.push({ c: s ? 0.6 + r() * 0.36 : 0.04 + r() * 0.36, w: 0.022 + r() * 0.04, a: 0.06 + r() * 0.1 }); } return o; };
-      const SH = [0, 0.04, -0.03, 0];
-      const sm = [null, summits(1), summits(2), null];
+      const R = fjordRidges(fjordIx, seed, W, H, yH, M);
       layers.forEach((d, li) => {
-        const n = noise1(seed * 31 + li * 977), c = document.createElement('canvas'); c.width = W + M * 2; c.height = Math.ceil(yH) + 2;
-        const g = c.getContext('2d'), ridge = new Float32Array(c.width); let minY = yH;
-        for (let x = 0; x < c.width; x++) {
-          const u = (x - M) / W; let h;
-          if (d.role === 'dist') {                       // the far end of the fjord: low pale mountains, plus a glacier dome if there is one
-            h = 0.012 + 0.03 * (0.5 * n(u * 7 + 3) + 0.5 * n(u * 19 + 1)) + (F.dome ? F.dome.h * Math.exp(-Math.pow((u - F.dome.x) / F.dome.w, 2)) * (0.85 + 0.15 * n(u * 30)) : 0);
-          } else {
-            const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5 + SH[li]) / d.k));
-            if (li === 3) h = prof(src);
-            else {
-              const fi = src * N, i0 = Math.min(N - 1, fi | 0), e = soft[li][i0] + (soft[li][i0 + 1] - soft[li][i0]) * (fi - i0);
-              h = e * (1 + 0.32 * (n(u * 4.4 + li * 7.7) - 0.5));
-              for (const b of sm[li]) h += b.a * Math.exp(-Math.pow(Math.abs(u - b.c) / b.w, 1.4)) * smooth(0.05, 0.16, e);
-            }
-            h *= d.hs; if (h > 0.012) h += (n(u * 41 + li * 3.1) - 0.5) * 0.005 * d.hs + (n(u * 9 + li * 2.3) - 0.5) * 0.012 * d.hs;
-            h = Math.max(0.002, h);
-          }
-          ridge[x] = yH - H * h; if (ridge[x] < minY) minY = ridge[x];
-        }
-        if (d.role !== 'dist') {                       // no wall is steeper than rock can stand: cap the slope (in screen pixels), then round the shoulders a little
-          const n2 = c.width, hh = new Float32Array(n2), cap = CAP[F.name] || 1.2;
-          for (let q = 0; q < n2; q++) hh[q] = yH - ridge[q];
-          for (let q = 1; q < n2; q++) hh[q] = Math.min(hh[q], hh[q - 1] + cap);
-          for (let q = n2 - 2; q >= 0; q--) hh[q] = Math.min(hh[q], hh[q + 1] + cap);
-          const rad = Math.max(2, Math.round(5 * S + 2)), tmp = new Float32Array(n2);
-          for (let pass = 0; pass < 2; pass++) { let acc = 0; for (let q = -rad; q <= rad; q++) acc += hh[Math.min(n2 - 1, Math.max(0, q))]; for (let q = 0; q < n2; q++) { tmp[q] = acc / (2 * rad + 1); acc += hh[Math.min(n2 - 1, q + rad + 1)] - hh[Math.max(0, q - rad)]; } hh.set(tmp); }
-          minY = yH; for (let q = 0; q < n2; q++) { const rg = Math.min(1, hh[q] / (40 * S + 10)); ridge[q] = yH - Math.max(2, hh[q] + rg * ((n(q * 0.045 + li * 3) - 0.5) * 10 * S + (n(q * 0.19 + li) - 0.5) * 3.6 * S)); if (ridge[q] < minY) minY = ridge[q]; }
-        }
+        const { n, ridge } = R[li]; let minY = R[li].minY;
+        const c = document.createElement('canvas'); c.width = W + M * 2; c.height = Math.ceil(yH) + 2;
+        const g = c.getContext('2d');
         g.beginPath(); g.moveTo(0, yH + 2); for (let x = 0; x < c.width; x += 2) g.lineTo(x, ridge[x]); g.lineTo(c.width, yH + 2); g.closePath();
         const gr = g.createLinearGradient(0, minY, 0, yH);
         if (d.role === 'dist') { if (pixel) { gr.addColorStop(0, '#4a80b0'); gr.addColorStop(1, '#24507c'); } else { gr.addColorStop(0, '#355f84'); gr.addColorStop(1, '#16344f'); } } else { gr.addColorStop(0, d.top); gr.addColorStop(1, d.bot); }
@@ -592,5 +603,5 @@ void main() {
     return { resize, render, destroy, fjordName: FJORDS[fjordIx].name, get size() { return [W, H]; }, get yH() { return yH; }, get word() { return { x: wordX, base: wordBase, scale: wordScale }; } };
   }
 
-  window.FjordlysArt = { create, DURATION: 6, FJORD_COUNT: FJORDS.length, FJORD_NAMES: FJORDS.map((f) => f.name) };
+  window.FjordlysArt = { create, DURATION: 6, FJORD_COUNT: FJORDS.length, FJORD_NAMES: FJORDS.map((f) => f.name), FJORDS, fjordRidges, noise1, rng };
 })();

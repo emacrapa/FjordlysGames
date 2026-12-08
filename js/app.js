@@ -1,5 +1,6 @@
 /* Fjordlys Games — site behaviour. Settings live in config.js. */
 import { CONFIG } from './config.js';
+import { GAMES } from './games.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,9 +24,26 @@ for (const s of links) {
   else { const sp = document.createElement('span'); sp.textContent = s.name; sp.className = 'soon'; sp.title = 'Coming soon'; li.append(sp); }
   social.append(li);
 }
-if (CONFIG.steamUrl) { const b = $('#steam-btn'); b.href = CONFIG.steamUrl; b.hidden = false; }
 $('#year').textContent = new Date().getFullYear();
 if (CONFIG.legal) $('#legal').textContent = ' ' + CONFIG.legal;
+
+/* ── games: a carousel of cards, each opening the game's own page (see games.js) ── */
+(() => {
+  const track = $('#track'), nav = $('#car-nav'); if (!track) return;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  for (const g of GAMES) {
+    const card = el('a', 'card'); card.href = `games/${g.slug}.html`;
+    const cover = el('div', g.cover ? 'cover' : 'cover empty'); if (g.cover) cover.style.backgroundImage = `url("${g.cover}")`;
+    const body = el('div', 'card-body'), status = el('p', 'status'); status.append(el('i'), ' ' + g.status);
+    body.append(el('h3', '', g.title), status, el('p', 'muted', g.summary), el('span', 'more', 'Open page →'));
+    card.append(cover, body); track.append(card);
+  }
+  const ghost = el('div', 'card ghost'); ghost.append(el('p', '', 'More games later')); track.append(ghost);
+  const btn = $$('button', nav);
+  const update = () => { const max = track.scrollWidth - track.clientWidth; nav.hidden = max < 8; btn[0].disabled = track.scrollLeft < 8; btn[1].disabled = track.scrollLeft > max - 8; };
+  btn.forEach((b) => b.addEventListener('click', () => track.scrollBy({ left: +b.dataset.dir * (track.firstElementChild.offsetWidth + 24), behavior: reduce ? 'auto' : 'smooth' })));
+  track.addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+})();
 
 /* ── newsletter: consent is explicit, a hidden field catches bots, nothing is stored in the browser ── */
 $('#signup').addEventListener('submit', async (e) => {
@@ -65,33 +83,21 @@ $$('.reveal').forEach((el) => io.observe(el));
   let ix = Math.floor(Math.random() * FjordlysArt.FJORD_COUNT);
   try { const prev = +sessionStorage.getItem('fjord'); if (ix === prev) ix = (ix + 1) % FjordlysArt.FJORD_COUNT; sessionStorage.setItem('fjord', ix); } catch { /* storage blocked: fine */ }
   const SWITCH = !!CONFIG.styleSwitch;                                                           // off: only the classic look is offered
-  let style = SWITCH ? (new URLSearchParams(location.search).get('style') || store.get()) : 'classic';
+  const asked = new URLSearchParams(location.search).get('style');                              // ?style=pixel always works, also with the switch off
+  let style = asked || (SWITCH ? store.get() : null);
   if (!NAMES.includes(style)) style = 'classic';
   const touch = matchMedia('(pointer: coarse)').matches;                                       // phones and tablets start a little lower; desktops at full quality
   let cv = $('#scene'), inst = null, quality = touch ? 0.85 : 1, cw = 0, ch = 0, t0 = performance.now(), lowered = 0;
 
-  /* the small logos in the page follow the look: hard pixels for pixel art, a shaky edge for pastel (css) */
+  /* the small logos in the page follow the look: the hand-set pixel logo for pixel art, a shaky edge for pastel (css) */
   const brandImg = $('.brand img'), footImg = $('.foot-brand img'), icon = $('link[rel="icon"][type="image/svg+xml"]');
   const origSrc = new Map([[brandImg, brandImg && brandImg.getAttribute('src')], [footImg, footImg && footImg.getAttribute('src')]]), origIcon = icon && icon.getAttribute('href');
-  const pixelise = (img, src, h, done) => {
-    const im = new Image();
-    im.onload = () => {
-      const ratio = (img && img.naturalHeight) ? img.naturalWidth / img.naturalHeight : 1, w = Math.max(1, Math.round(ratio * h));
-      const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
-      const d = x.getImageData(0, 0, w, h), p = d.data;
-      for (let i = 0; i < p.length; i += 4) { p[i + 3] = p[i + 3] > 110 ? 255 : 0; p[i] = (p[i] >> 5 << 5) + 16; p[i + 1] = (p[i + 1] >> 5 << 5) + 16; p[i + 2] = (p[i + 2] >> 5 << 5) + 16; }
-      x.putImageData(d, 0, 0); done(c.toDataURL());
-    };
-    im.src = src;
-  };
   const restyleLogos = (name) => {
-    const pix = name === 'pixel';
-    for (const [img, h] of [[brandImg, 17], [footImg, 28]]) {
-      if (!img) continue;
-      if (pix) pixelise(img, origSrc.get(img), h, (u) => { if (style === 'pixel') { img.src = u; img.classList.add('px'); } });
-      else { img.src = origSrc.get(img); img.classList.remove('px'); }
-    }
-    if (icon) { if (pix && footImg) pixelise(footImg, origSrc.get(footImg), 16, (u) => { if (style === 'pixel') icon.href = u; }); else icon.setAttribute('href', origIcon); }
+    const pix = name === 'pixel' && window.FjordlysPixel;
+    const put = (img, url) => { if (!img) return; img.src = url || origSrc.get(img); img.classList.toggle('px', !!url); };
+    const mark = pix ? FjordlysPixel.mark().toDataURL() : null;
+    put(brandImg, pix ? FjordlysPixel.logo().toDataURL() : null); put(footImg, mark);
+    if (icon) icon.setAttribute('href', mark || origIcon);
   };
 
   const mount = () => { const c = document.createElement('canvas'); c.id = 'scene'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', cv.getAttribute('aria-label') || ''); cv.replaceWith(c); cv = c; };

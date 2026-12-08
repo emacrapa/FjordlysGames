@@ -51,7 +51,7 @@
   <canvas id="scene-fg" aria-hidden="true"></canvas>
   <p class="fjord-name" id="fjord-name" aria-live="off"></p>
   <a class="scroll" href="#studio" aria-label="Scroll down"><span></span></a>
-  <div class="styles" hidden role="group" aria-label="Visual style"><button type="button" data-style="classic" aria-pressed="true">Classic</button><button type="button" data-style="pixel" aria-pressed="false">Pixel</button><button type="button" data-style="pastel" aria-pressed="false">Pastel</button></div>
+  <div class="styles" hidden role="group" aria-label="Visual style"><button type="button" data-style="classic" aria-pressed="true">Classic</button><button type="button" data-style="pixel" aria-pressed="false">Pixel</button></div>
 </section>
 
 <section class="section" id="studio">
@@ -76,12 +76,16 @@
 <section class="section alt" id="games">
   <div class="wrap">
     <p class="label reveal">Games</p>
-    <div class="first reveal">
-      <div class="first-info">
-        <h2>First game</h2>
-        <p class="status"><i></i> In development</p>
+    <h2 class="reveal">Our games</h2>
+    <div class="carousel reveal" aria-roledescription="carousel" aria-label="Our games">
+      <div class="track" id="track" tabindex="0"></div>
+      <div class="car-nav" id="car-nav" hidden><button type="button" data-dir="-1" aria-label="Previous games">&larr;</button><button type="button" data-dir="1" aria-label="More games">&rarr;</button></div>
+      <noscript><p><a href="games/first-game.html">First game</a>: in development.</p></noscript>
+    </div>
+    <div class="news reveal" id="newsletter">
+      <div class="news-text">
+        <h3>Hear about it first</h3>
         <p class="muted">The title, the trailer and the Steam page are not ready yet. Subscribe and you will get the first email when they are.</p>
-        <a class="btn primary" id="steam-btn" href="#" hidden target="_blank" rel="noopener">Wishlist on Steam</a>
       </div>
       <form class="signup" id="signup" novalidate>
         <h3>Newsletter</h3>
@@ -126,6 +130,7 @@
 
 <script src="js/lettering.js"></script>
 <script src="js/art.js"></script>
+<script src="js/pixel.js"></script>
 <script src="js/styles.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>

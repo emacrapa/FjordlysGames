@@ -1,7 +1,6 @@
 /* Fjordlys Games — the three looks of the hero: classic (as drawn), pixel art and pastel (chalk on dark paper).
-   Every look shows exactly the same scene (same renderer in art.js: aurora, fjord, boats, the name being written); the pixel and pastel looks
-   only change how the finished picture is turned into pixels:
-     pixel  — the picture is drawn at a few hundred pixels wide, snapped to a fixed palette with ordered dithering, scaled up without smoothing.
+   Every look shows the same scene (aurora, fjord, boats, the name being written):
+     pixel  — not a filter: the same scene redrawn as pixel art by pixel.js.
      pastel — a shader roughs it up like pastel on paper: wobbling hand-drawn edges (redrawn a few times a second), chalk lines, paper tooth, strokes.
    FjordlysStyles.create(kind, { cv, fg, fjord }) → { fit(cw, ch, quality, dpr), render(t, opts), destroy(), size, fjordName }  (null when the look is not possible) */
 (function () {
@@ -19,46 +18,11 @@
     };
   }
 
-  /* ── pixel art ── */
-  const PAL = ['#02040a', '#050a14', '#08121f', '#0b1a2e', '#0f2340', '#14305a', '#1a3f6e', '#224f80', '#2d5f92', '#3a70a3', '#4a82b4', '#6a9cc6', '#8db6d6', '#b4cfe4', '#d6e6f2', '#ffffff',
-    '#0c3b3a', '#136356', '#1b8a73', '#23a58a', '#3fcfa8', '#46e0b8', '#7dffc9', '#b3ffe0', '#e2fff4',
-    '#1f6a86', '#2b8fa0', '#1a5594', '#3f74c4', '#6aa0e8',
-    '#1e1f5c', '#2a2a86', '#3d3a9a', '#5a4fd0', '#8d7bff', '#b3a4ff', '#d6ccff', '#c4ffe9'];
-  const PR = new Uint8Array(PAL.length * 3);
-  PAL.forEach((h, i) => { PR[i * 3] = parseInt(h.slice(1, 3), 16); PR[i * 3 + 1] = parseInt(h.slice(3, 5), 16); PR[i * 3 + 2] = parseInt(h.slice(5, 7), 16); });
-  const GAM = Float32Array.from({ length: 256 }, (_, i) => 255 * Math.pow(i / 255, 0.85));         // lifts the dark end a little so the layers of the fjord stay readable
-  const LUT = new Uint8Array(32 * 32 * 32);
-  for (let r = 0; r < 32; r++) for (let g = 0; g < 32; g++) for (let b = 0; b < 32; b++) {
-    const R = r * 8 + 4, G = g * 8 + 4, B = b * 8 + 4; let best = 0, bd = 1e9;
-    for (let i = 0; i < PAL.length; i++) { const dr = R - PR[i * 3], dg = G - PR[i * 3 + 1], db = B - PR[i * 3 + 2], d = dr * dr * 2 + dg * dg * 4 + db * db * 3; if (d < bd) { bd = d; best = i; } }
-    LUT[(r << 10) | (g << 5) | b] = best;
-  }
-  const BAY = (() => { const m = [[0]]; let n = 1; let a = [[0]]; while (n < 8) { const b = []; for (let y = 0; y < n * 2; y++) { b.push([]); for (let x = 0; x < n * 2; x++) { const q = a[y % n][x % n] * 4; b[y][x] = q + (y < n ? (x < n ? 0 : 2) : (x < n ? 3 : 1)); } } a = b; n *= 2; } return Float32Array.from(a.flat(), (v) => v / 64 - 0.5); })();
-
+  /* ── pixel art: drawn from scratch on a pixel grid, see pixel.js ── */
   function pixel({ cv, fg, fjord }) {
-    const inner = document.createElement('canvas'), ictx = inner.getContext('2d', { alpha: false, willReadFrequently: true });
-    const art = Art.create(inner, { layout: 'hero', fjord, pixel: true }), dctx = cv.getContext('2d', { alpha: false });
+    const p = window.FjordlysPixel.create(cv, { fjord });
     fg.style.display = 'none'; cv.classList.add('px');
-    let iw = 0, ih = 0, dst = null;
-    return {
-      kind: 'pixel', fjordName: art.fjordName, get size() { return art.size; },
-      fit(cw, ch) { const ps = cw < 700 ? 3 : cw < 1300 ? 4 : 5; iw = Math.max(80, Math.round(cw / ps)); ih = Math.max(60, Math.round(ch / ps)); art.resize(iw, ih, {}); cv.width = iw; cv.height = ih; dst = dctx.createImageData(iw, ih); },
-      render(t, o) {
-        art.render(t, { ...o, fast: true });
-        const s = ictx.getImageData(0, 0, iw, ih).data, d = dst.data, AMP = 14;
-        for (let y = 0, p = 0; y < ih; y++) {
-          const row = (y & 7) * 8;
-          for (let x = 0; x < iw; x++, p += 4) {
-            const b = BAY[row + (x & 7)] * AMP; let r = GAM[s[p]] + b, g = GAM[s[p + 1]] + b, bl = GAM[s[p + 2]] + b;
-            r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; bl = bl < 0 ? 0 : bl > 255 ? 255 : bl;
-            const k = LUT[((r >> 3) << 10) | ((g >> 3) << 5) | (bl >> 3)] * 3;
-            d[p] = PR[k]; d[p + 1] = PR[k + 1]; d[p + 2] = PR[k + 2]; d[p + 3] = 255;
-          }
-        }
-        dctx.putImageData(dst, 0, 0);
-      },
-      destroy() { art.destroy(); cv.classList.remove('px'); },
-    };
+    return p;
   }
 
   /* ── pastel ── */
