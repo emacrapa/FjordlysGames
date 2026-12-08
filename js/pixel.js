@@ -457,13 +457,16 @@
         if (s.big && v > 0.2 && s.x > 0 && s.x < W - 1 && s.y > 0) { d[i - 1] = d[i + 1] = d[i - W] = d[i + W] = STARS[0]; }
       }
       const level = new Uint8Array(W * yH);
+      /* The aurora has one shape, drawn for a 320×130 sky and scaled by the same factor both ways: a wider screen shows more of it, a narrower one less,
+         nothing is ever stretched. On tall screens it grows a little (up to 1.7×) and sits a bit lower in the sky. */
+      const K = Math.min(1.7, yH / 130), lift = Math.max(0, yH - 130 * K) * 0.3;
       for (const c of CURT) {
         const ramp = RAMPS[c.ramp];
         for (let x = 0; x < W; x++) {
-          const u = x / W, yb = (c.y + c.a * (0.6 * Math.sin(u * c.w1 + t * 0.21 + c.ph) + 0.4 * Math.sin(u * c.w2 - t * 0.33 + c.ph * 2))) * yH;
-          const hh = c.L * yH * (0.8 + 0.3 * Math.sin(u * 7 + t * 0.25 + c.ph));
-          const ray = clamp(0.5 + 0.27 * Math.sin(x * 0.47 + 2.4 * Math.sin(x * 0.055 + t * 0.4 + c.ph) + t * 0.7) + 0.2 * Math.sin(x * 0.131 - t * 0.5 + c.ph * 3) + 0.13 * Math.sin(x * 1.07 + 3 * Math.sin(x * 0.031 + c.ph)));
-          const gx = mx == null ? 0 : Math.exp(-Math.pow((u - mx) / 0.18, 2));
+          const rx = (x - W / 2) / K + 160, u = rx / 320, yb = lift + (c.y + c.a * (0.6 * Math.sin(u * c.w1 + t * 0.21 + c.ph) + 0.4 * Math.sin(u * c.w2 - t * 0.33 + c.ph * 2))) * 130 * K;
+          const hh = c.L * 130 * K * (0.8 + 0.3 * Math.sin(u * 7 + t * 0.25 + c.ph));
+          const ray = clamp(0.5 + 0.27 * Math.sin(rx * 0.47 + 2.4 * Math.sin(rx * 0.055 + t * 0.4 + c.ph) + t * 0.7) + 0.2 * Math.sin(rx * 0.131 - t * 0.5 + c.ph * 3) + 0.13 * Math.sin(rx * 1.07 + 3 * Math.sin(rx * 0.031 + c.ph)));
+          const gx = mx == null ? 0 : Math.exp(-Math.pow((x / W - mx) / 0.18, 2));                // the pointer is in screen terms
           const top = Math.max(0, Math.floor(yb - hh)), bottom = Math.min(yH - 1, Math.floor(yb));
           for (let y = top; y <= bottom; y++) {
             const q = 1 - (yb - y) / hh; if (q <= 0) continue;
