@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Fjordlys pixel kit</title>
+<!-- Draws every pixel-art brand file with the site's own renderer (js/pixel.js) and hands them to the dev server.
+     1. node _brand/tools/serve.mjs . 5173     2. open http://localhost:5173/_brand/tools/pixel-kit.html (add ?video=1 for the splash frames)
+     3. when the page says "done": node _brand/tools/pixel-kit.mjs     (moves the files into place, zips the press kit, encodes the video) -->
+<style>body{margin:0;padding:24px;background:#070b20;color:#eef6ff;font:14px/1.6 monospace}img{image-rendering:pixelated;max-width:240px;margin:6px;background:#456}</style>
+<p id="log">working…</p><div id="view"></div>
+<script src="../../js/lettering.js"></script>
+<script src="../../js/art.js"></script>
+<script src="../../js/pixel.js"></script>
+<script>
+const log = document.getElementById('log'), view = document.getElementById('view');
+const send = async (name, blob) => { const r = await fetch('/__save?f=' + encodeURIComponent(name), { method: 'POST', body: blob }); if (!r.ok) throw new Error('could not save ' + name); };
+const png = (c) => new Promise((r) => c.toBlob(r, 'image/png'));
+const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
+/* an SVG of square pixels: one rect per horizontal run of a colour */
+function svg(c) {
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, hex = (i) => '#' + [0, 1, 2].map((k) => d[i + k].toString(16).padStart(2, '0')).join(''), paths = {};
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width;) {
+    const i = (y * c.width + x) * 4; if (!d[i + 3]) { x++; continue; }
+    const col = hex(i); let n = 1; while (x + n < c.width && d[i + n * 4 + 3] && hex(i + n * 4) === col) n++;
+    (paths[col] = paths[col] || []).push(`M${x} ${y}h${n}v1h${-n}z`); x += n;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.width} ${c.height}" width="${c.width * 8}" height="${c.height * 8}" shape-rendering="crispEdges">${Object.entries(paths).map(([col, p]) => `<path fill="${col}" d="${p.join('')}"/>`).join('')}</svg>`;
+}
+/* c scaled by a whole number to fit inside w×h, centred (transparent or on a colour) */
+function fitted(c, w, h, bg, pad = 0) {
+  const k = Math.max(1, Math.floor(Math.min((w - pad * 2) / c.width, (h - pad * 2) / c.height))), [o, g] = make(w, h);
+  if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+  g.drawImage(c, Math.floor((w - c.width * k) / 2), Math.floor((h - c.height * k) / 2), c.width * k, c.height * k); return o;
+}
+function scene(w, h, forced, t = 20, fjord = 9) { const c = document.createElement('canvas'), p = FjordlysPixel.create(c, { fjord }); p.fit(w, h, 1, 1, forced); p.render(t, { boats: true }); const [o, g] = make(w, h); g.drawImage(c, 0, 0); return o; }
+
+async function stills() {
+  const P = FjordlysPixel;
+  const logos = {
+    'lockup-light': P.wordmark('light', { drape: true, games: true }), 'lockup-dark': P.wordmark('dark', { games: true }),
+    'lockup-mono-light': P.wordmark('monoLight', { games: true }), 'lockup-mono-dark': P.wordmark('monoDark', { games: true }),
+    'wordmark-light': P.wordmark('light', { drape: true }), 'wordmark-dark': P.wordmark('dark'),
+    'wordmark-plain-light': P.wordmark('light'), 'wordmark-plain-dark': P.wordmark('dark'),
+    'wordmark-mono-light': P.wordmark('monoLight'), 'wordmark-mono-dark': P.wordmark('monoDark'),
+    'mark': P.emblem('light'), 'mark-mono-light': P.emblem('monoLight'), 'mark-mono-dark': P.emblem('monoDark'), 'icon-simple': P.mark(),
+  };
+  for (const [name, c] of Object.entries(logos)) { const s = svg(c); await send(`press__${name}.svg`, new Blob([s], { type: 'image/svg+xml' })); const i = new Image(); i.src = c.toDataURL(); i.title = name; view.append(i); }
+  for (const name of ['lockup-light', 'lockup-dark']) { const c = logos[name], k = Math.round(2000 / c.width), [o, g] = make(c.width * k, c.height * k); g.drawImage(c, 0, 0, o.width, o.height); await send(`press__${name}-2000.png`, await png(o)); }
+  await send('press__mark-1024.png', await png(fitted(logos['mark'], 1024, 1024)));
+  await send('press__icon-simple-1024.png', await png(fitted(logos['icon-simple'], 1024, 1024)));
+  await send('social__avatar-512.png', await png(fitted(logos['mark'], 512, 512, '#070b20', 24)));
+  await send('steam__studio-avatar-184.png', await png(fitted(logos['mark'], 184, 184, '#070b20', 4)));
+  await send('steam__studio-icon-512.png', await png(fitted(logos['mark'], 512, 512, '#070b20', 24)));
+  await send('social__banner-1500x500.png', await png(scene(1500, 500, 4)));
+  await send('social__banner-youtube-2560x1440.png', await png(scene(2560, 1440, 8)));
+  await send('social__wallpaper-1920x1080.png', await png(scene(1920, 1080, 6)));
+  await send('assets__og.png', await png(scene(1200, 630, 3)));
+}
+
+/* the 6-second boot splash, 60 frames a second */
+async function video() {
+  const c = document.createElement('canvas'), p = FjordlysPixel.create(c, { fjord: 9 }); p.fit(1920, 1080, 1, 1, 6);
+  const [o, g] = make(1920, 1080), D = 6;
+  for (let i = 0; i < D * 60; i++) {
+    const s = i / 60, fade = s > D - 0.9 ? Math.max(0, (D - s) / 0.9) : (s < 0.6 ? s / 0.6 : 1);
+    p.render(s + 20, { intro: s });
+    g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, 1920, 1080); g.globalAlpha = fade; g.drawImage(c, 0, 0);
+    await send('f' + String(i).padStart(4, '0') + '.jpg', await new Promise((r) => o.toBlob(r, 'image/jpeg', 0.97)));
+    if (i % 30 === 0) log.textContent = `video frame ${i}/${D * 60}`;
+  }
+}
+
+window.kitDone = false; window.kitError = null;
+(async () => {
+  try { await (new URLSearchParams(location.search).has('video') ? video() : stills()); window.kitDone = true; log.textContent = 'done'; }
+  catch (e) { window.kitError = String(e); log.textContent = 'error: ' + e; }
+})();
+</script></html>

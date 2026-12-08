@@ -6,6 +6,9 @@ import { mkdirSync, writeFileSync, copyFileSync, rmSync, readdirSync } from 'nod
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+// The site and the press kit are now pixel art (see pixel-kit.html). This script draws the CLASSIC files and would overwrite those: it only runs when asked.
+if (!process.argv.includes('--classic')) { console.log('Not run: the brand files are pixel art now (use _brand/tools/pixel-kit.html). To rebuild the classic ones anyway: add --classic'); process.exit(0); }
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');   // _brand
 const SITE = resolve(root, '..');                                       // website repo root
 const tmp = join(root, 'tools', '.tmp'); mkdirSync(tmp, { recursive: true });

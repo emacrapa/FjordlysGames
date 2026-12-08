@@ -4,10 +4,10 @@ Animazione di 6 secondi: il nome viene scritto da una penna di luce sopra un fio
 
 | File | Cos'è |
 |---|---|
-| `fjordlys-splash.mp4` | 1920×1080, 60 fps, H.264 + audio AAC. Da usare in Unity. |
+| `fjordlys-splash.mp4` | 1920×1080, 60 fps, H.264 + audio AAC, **in pixel art**. Da usare in Unity. Si rigenera con `tools/pixel-kit.html?video=1`. |
 | `fjordlys-splash-sting.wav` | Solo il suono (48 kHz stereo, 7 s), se preferisci gestirlo a parte. |
 | `unity/FjordlysBoot.cs` | Script per la scena di avvio. |
-| `index.html` | La stessa animazione, in tempo reale nel browser (`?t=3.5` ne ferma un istante). |
+| `index.html` | La vecchia animazione in stile classic, in tempo reale nel browser (`?t=3.5` ne ferma un istante). |
 
 ## Metterla all'avvio di un gioco Unity
 
