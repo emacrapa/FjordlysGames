@@ -159,12 +159,13 @@
     S: ['.#####.', '##...##', '##.....', '##.....', '.#####.', '.....##', '.....##', '##...##', '.#####.'],
   };
   const GW = 5 * 7 + 4 * 7 + 2, GH = 12;
-  const gamesCanvas = (scheme = 'light') => {
+  const gamesCanvas = (scheme = 'light', outline = false) => {
     const [c, g] = mk(GW, GH), [top, mid, low, shadow] = SCHEMES[scheme].games;
+    if (outline) { g.fillStyle = '#0a1136'; ['G', 'A', 'M', 'E', 'S'].forEach((ch, n) => CAPS[ch].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === '#') g.fillRect(n * 14 + i, j, 3, 3); })); }          // in the scene: a dark rim, so it reads when a boat passes behind
     ['G', 'A', 'M', 'E', 'S'].forEach((ch, n) => CAPS[ch].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === '#') { const x = 1 + n * 14 + i; if (shadow) { g.fillStyle = shadow; g.fillRect(x + 1, j + 2, 1, 1); } g.fillStyle = j < 4 ? top : j < 7 ? mid : low; g.fillRect(x, j + 1, 1, 1); } }));
     return c;
   };
-  const gamesC = gamesCanvas();
+  const gamesC = gamesCanvas('light', true);
 
   /* ═════════ sprites ═════════ */
   const sprite = (rows, colors) => { const w = Math.max(...rows.map((r) => r.length)), [c, x] = mk(w, rows.length); rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = colors[row[i]]; if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } }); return c; };
@@ -230,6 +231,20 @@
   ];
   const CABIN = sprite(['......c......', '.....cCc.....', '....cCkCc....', '...cCkkkCc...', '..cCkkkkkCc..', '.cCCCCCCCCCc.', '..RRRRRRRRR..', '..RYYRRRYYR..', '..RYYRrRYYR..', '..RRRRrRRRR..', '..rrrrrrrrr..'], { ...BC, k: '#5a3f6e' });
   const CABIN2 = sprite(['.....c.....', '....cCc....', '...cCkCc...', '..cCkkkCc..', '.cCCCCCCCc.', '..RRRRRRR..', '..RYRrRYR..', '..RRRrRRR..', '..rrrrrrr..'], { ...BC, k: '#5a3f6e', R: '#d1883f', r: '#8d5526' });
+  const BIG = ['......c......', '.....cCc.....', '....cCkCc....', '...cCkkkCc...', '..cCkkkkkCc..', '.cCCCCCCCCCc.', '..RRRRRRRRR..', '..RYYRRRYYR..', '..RYYRrRYYR..', '..RRRRrRRRR..', '..rrrrrrrrr..'];
+  const SMALL = ['.....c.....', '....cCc....', '...cCkCc...', '..cCkkkCc..', '.cCCCCCCCc.', '..RRRRRRR..', '..RYRrRYR..', '..RRRrRRR..', '..rrrrrrr..'];
+  const HOUSES = [
+    CABIN, CABIN2,
+    sprite(BIG, { ...BC, k: '#8a3140', R: '#d9e2ee', r: '#9fb0c8' }),                    // white farmhouse, red roof
+    sprite(SMALL, { ...BC, k: '#2f2744', R: '#4a79b4', r: '#2e4f80' }),                  // blue
+    sprite(SMALL, { ...BC, k: '#3a2a52', R: '#b23c36', r: '#762629' }),                  // small red
+    sprite(['.......c.......', '......cCc......', '.....cCkCc.....', '....cCkkkCc....', '...cCCCCCCCc...', '..RRRRRRRRRRRRR', '..RYRRYRRRRYRYR', '..RYRRYRRrRYRYR', '..RRRRRRRrRRRRR', '..rrrrrrrrrrrrr'], { ...BC, k: '#5a3f6e' }),   // long house
+  ];
+  const NAUST = sprite(['.....c.....', '....cCc....', '...cCkCc...', '..cCkkkCc..', '.cCCCCCCCc.', '.RRRoooRRR.', '.RRoooooRR.', '.RRoooooRR.', '.rroooooRr.'], { ...BC, k: '#2f2744', R: '#a23631', r: '#6d2226' });   // boathouse: no lamp, a dark door
+  const CHURCH = sprite(['.....y.....', '....yyy....', '.....y.....', '.....k.....', '....kkk....', '....ccc....', '....cYc....', '...kkkkk...', '..kkkkkkk..', '.kkkkkkkkk.', '.ccccccccc.', '.cYccccCYc.', '.cYccoccYc.', '.ccccocccc.', '.CCCCoCCCC.'], { ...BC, k: '#33406a' });
+  const JETTY = sprite(['LLLLLLLLLLLLLL', '.m...m...m...m', '.m...m...m...m'], BC);
+  /* each fjord has its own village: [houses on the left, houses on the right, church, boathouses] — same order as FjordlysArt.FJORDS */
+  const VILLAGES = [[3, 1, 1, 1], [1, 0, 0, 1], [0, 2, 0, 1], [4, 2, 1, 0], [2, 5, 1, 1], [1, 3, 0, 0], [2, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 0], [0, 3, 1, 0], [5, 4, 0, 3], [3, 0, 0, 1], [0, 4, 1, 1], [2, 3, 0, 2], [4, 1, 0, 0]];
 
   /* ═════════ the scene ═════════ */
   const SKY = ['#04051a', '#060a24', '#09102f', '#0c173a', '#0f2046', '#132b53', '#19395f'].map(u32);
@@ -242,13 +257,45 @@
     { fill: '#09122a', lit: '#11213f', dark: '#050b1d', rim: '#2e5982', snow: '#8fb0d4', snowD: '#4b6d97' },
   ];
 
-  function create(canvas, { fjord = 0, seed = 11 } = {}) {
+  function create(canvas, { fjord = 0, seed = 11, blend = null } = {}) {
     const ix = ((fjord % Art.FJORDS.length) + Art.FJORDS.length) % Art.FJORDS.length, F = Art.FJORDS[ix];
     const out = canvas.getContext('2d', { alpha: false });
-    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, falls = [], lights = [];
+    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, falls = [], lights = [], fadeC = null, fadeH = 0;
     const [titleC, titleX] = mk(TW, TH), titleImg = titleX.createImageData(TW, TH), [drapeC, drapeX] = mk(DW, DH), drapeImg = drapeX.createImageData(DW, DH);
     let titleKey = '';
     const PAD = 16;
+
+    function village(g, T) {
+      const rnd = Art.rng(ix * 7919 + 331), plan = VILLAGES[ix % VILLAGES.length], [nl, nr, church, boathouses] = plan;
+      for (let i = 0; i < 6; i++) rnd();
+      const built = [];
+      [[-1, nl], [1, nr]].forEach(([side, count]) => {
+        const edge = side < 0 ? Math.floor((W - LW) / 2) - 5 : Math.floor((W + LW) / 2) + 5, room = side < 0 ? edge - 1 : W - 1 - edge;
+        const list = Array.from({ length: count }, () => HOUSES[Math.floor(rnd() * HOUSES.length)]);
+        if (church && count > 0 && count >= Math.max(nl, nr)) list.splice(Math.floor(rnd() * (list.length + 1)), 0, CHURCH);
+        const sheds = side < 0 ? Math.ceil(boathouses / 2) : Math.floor(boathouses / 2);
+        for (let i = 0; i < sheds; i++) list.splice(Math.floor(rnd() * (list.length + 1)), 0, NAUST);
+        let x = edge + side * Math.floor(rnd() * room * (count > 3 ? 0.1 : 0.45)), high = rnd() < 0.5;
+        for (const spr of list) {
+          const left = Math.round(side < 0 ? x - spr.width : x);
+          if (left < 1 || left + spr.width > W - 1) break;
+          const ground = yH - T(PAD + left + (spr.width >> 1));                            // how high the shore climbs here
+          x += side * (spr.width - 2 + Math.floor(rnd() * 7));
+          if (ground < 3) continue;                                                          // open water: nothing to build on
+          high = !high;
+          const lift = spr === NAUST ? 0 : high ? Math.max(0, Math.min(3 + Math.floor(rnd() * 8), ground - 6)) : 0;
+          built.push({ spr, left, lift });
+          if (spr === NAUST && rnd() < 0.8) built.push({ spr: JETTY, left: left + (side < 0 ? spr.width - 3 : -JETTY.width + 3), lift: -0.5 });
+        }
+      });
+      built.sort((p, q) => q.lift - p.lift);                                                // the ones higher up first, so those in front overlap them
+      for (const { spr, left, lift } of built) {
+        const l = Math.floor(lift < 0 ? 0 : lift);
+        if (left < 1 || left + spr.width > W - 1) continue;
+        g.drawImage(spr, PAD + left, yH - spr.height - l);
+        if (spr !== NAUST && spr !== JETTY) lights.push(left + spr.width / 2);
+      }
+    }
 
     function mountains() {
       const R = Art.fjordRidges(ix, seed, W, H, yH, PAD), n = Art.noise1(97 + ix), snowK = [0.9, 0.95, 1, 1], hs = [0.6, 0.5, 0.75, 1];
@@ -283,10 +330,8 @@
           }
           function side0(x) { return x - PAD < W / 2 ? -1 : 1; }
         }
-        if (li === 3) {                                              // cabins with the lights on at the foot of the walls, clear of the name
-          const put = (artX, spr) => { if (artX < 1 || artX + spr.width > W - 1) return; g.drawImage(spr, PAD + artX, yH - spr.height); lights.push(artX + spr.width / 2); };
-          const edgeL = Math.floor((W - LW) / 2) - 20, edgeR = Math.floor((W + LW) / 2) + 8;
-          put(edgeL, CABIN); put(edgeL - 17, CABIN2); put(edgeR + (W > 240 ? 6 : 0), W > 240 ? CABIN : CABIN2);
+        if (li === 3) {                                              // this fjord's village, at the foot of the walls and clear of the name
+          village(g, T);
           for (const fx of F.falls || []) { const x = Math.round(PAD + fx * W); if (x >= 0 && x < width) falls.push({ x: x - PAD, y: T(x) + Math.round((yH - T(x)) * 0.12) }); }
         }
         return c;
@@ -309,6 +354,13 @@
       const r = Art.rng(seed + 3);
       stars = Array.from({ length: Math.round((W * yH) / 340) }, () => ({ x: Math.floor(r() * W), y: Math.floor(r() * yH * 0.8), p: r() * 7, s: 0.6 + r() * 1.8, big: r() < 0.06 }));
       layers = mountains();
+      fadeC = null;
+      if (blend) {
+        fadeH = Math.max(10, Math.min(Math.round((H - yH) * 0.4), 34));
+        const [c, g] = mk(W, fadeH); g.fillStyle = blend;
+        for (let y = 0; y < fadeH; y++) { const p = smooth(0, 1, (y + 1) / (fadeH - 4)); for (let x = 0; x < W; x++) if (bay(x, y) < p) g.fillRect(x, y, 1, 1); }
+        fadeC = c;
+      }
     }
 
     const STARS = [u32('#5f7fb6'), u32('#c8dcff'), u32('#ffffff')];
@@ -347,10 +399,10 @@
         const r = Art.rng(k * 977 + 13), spawn = k * SLOT + r() * 16, type = (r() * 3) | 0, dir = r() < 0.5 ? 1 : -1, dur = 52 + r() * 34, y0 = r(), ok = r() < 0.8;
         const u = (t - spawn) / dur; if (!ok || u < 0 || u > 1) continue;
         const spr = BOATS[type], x = (dir > 0 ? -spr.width + u * (W + spr.width * 2) - spr.width / 2 : W + spr.width / 2 - u * (W + spr.width * 2)), bob = Math.sin(t * 1.7 + k) > 0.3 ? 1 : 0;
-        const base = yH + Math.round(rh * (0.52 + 0.3 * y0)) + bob;
+        const base = yH + Math.round(rh * (fadeC ? 0.46 + 0.18 * y0 : 0.52 + 0.3 * y0)) + bob;
         out.save(); out.translate(Math.round(x * ds), base * ds); if (dir < 0) out.scale(-1, 1);
         const w = spr.width * ds, h = spr.height * ds;
-        for (let row = 0; row < Math.min(spr.height, 14); row++) {                                    // its reflection, broken into wavering rows
+        for (let row = 0; row < Math.min(spr.height, 14, fadeC ? H - base - 8 : 99); row++) {                                    // its reflection, broken into wavering rows
           out.globalAlpha = 0.34 * (1 - row / 15);
           out.drawImage(spr, 0, spr.height - 1 - row, spr.width, 1, -w / 2 + Math.round(Math.sin(row * 0.9 + t * 3)) * ds, row * ds, w, ds);
         }
@@ -388,6 +440,7 @@
       layers.forEach((c, i) => out.drawImage(c, -PAD * ds + devOff[i], 0, c.width * ds, yH * ds));
       falls.forEach((f, k) => { for (let y = f.y + ((k * 5) % 9); y < yH; y++) { const flow = (((y * 3 - Math.floor(t * 14) + k * 4) % 9) + 9) % 9; if (flow > 5) continue; out.fillStyle = flow < 2 ? '#cfe9ff' : '#5f8fbb'; out.fillRect((f.x + Math.round(Math.sin(y * 0.35 + k * 2) * 0.7)) * ds + devOff[3], y * ds, ds, ds); } });
       water(t, amp, artOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
+      if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
       if (o.boats) boats(t);
 
       const left = Math.floor((W - LW) / 2), top = yH - 31;                       // the baseline of the name rests on the waterline

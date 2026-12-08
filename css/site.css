@@ -227,6 +227,9 @@ html[data-style=pixel] h1,html[data-style=pixel] h2{font:400 48px/1.25 var(--f-h
 html[data-style=pixel] h3{font:400 24px/1.35 var(--f-head);letter-spacing:0;text-shadow:2px 2px 0 #1f3f70}
 html[data-style=pixel] .label,html[data-style=pixel] .nav nav,html[data-style=pixel] .brand-sub,html[data-style=pixel] .btn,html[data-style=pixel] .status,html[data-style=pixel] .social a,html[data-style=pixel] .social .soon,html[data-style=pixel] .foot-links,html[data-style=pixel] .foot-brand span,html[data-style=pixel] .fjord-name,html[data-style=pixel] .styles button,html[data-style=pixel] .more{font-family:var(--f-ui);font-size:16px;font-weight:400;letter-spacing:.06em}
 html[data-style=pixel] .studio-text .lead,html[data-style=pixel] .game .game-summary{font-family:var(--f-body);font-weight:600}
+/* no shading over the pixel hero: the picture itself dissolves into the page colour, so there is no seam */
+html[data-style=pixel] .hero{background:var(--night)}
+html[data-style=pixel] .hero::before,html[data-style=pixel] .hero::after{display:none}
 html[data-style=pixel] .kit-view img{image-rendering:pixelated}
 html[data-style=pixel] .defs dt{font:400 24px var(--f-head);color:var(--green)}
 html[data-style=pixel] .foot-brand{font:400 16px/1.8 var(--f-head)}

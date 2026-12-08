@@ -20,7 +20,7 @@
 
   /* ── pixel art: drawn from scratch on a pixel grid, see pixel.js ── */
   function pixel({ cv, fg, fjord }) {
-    const p = window.FjordlysPixel.create(cv, { fjord });
+    const p = window.FjordlysPixel.create(cv, { fjord, blend: '#070b20' });                  // the page colour (--night in the pixel css)
     fg.style.display = 'none'; cv.classList.add('px');
     return p;
   }
