@@ -433,7 +433,7 @@
       W = Math.ceil(devW / ds); H = Math.ceil(devH / ds); yH = Math.round(H * (portrait ? 0.76 : 0.72));
       canvas.width = W * ds; canvas.height = H * ds; canvas.style.width = (W * ds) / dpr + 'px'; canvas.style.height = (H * ds) / dpr + 'px';
       out.imageSmoothingEnabled = false;
-      [skyC, skyX] = mk(W, yH); skyImg = skyX.createImageData(W, yH); [sceneC, sceneX] = mk(W, yH); [waterC, waterX] = mk(W, H - yH);
+      [skyC, skyX] = mk(W, yH); skyImg = skyX.createImageData(W, yH); [sceneC, sceneX] = mk(W * ds, yH); [waterC, waterX] = mk(W * ds, H - yH); sceneX.imageSmoothingEnabled = waterX.imageSmoothingEnabled = false;   // the mirror is as wide as the screen, so it can move by single screen pixels
       skyRow = new Uint32Array(W * yH);
       const band = yH / SKY.length;
       for (let y = 0; y < yH; y++) for (let x = 0; x < W; x++) { let b = Math.floor(y / band); const into = y - b * band; if (b < SKY.length - 1 && into > band - 4 && bay(x, y) < (into - (band - 4)) / 4) b++; skyRow[y * W + x] = SKY[Math.min(SKY.length - 1, b)]; }
@@ -537,25 +537,26 @@
       }
     }
 
-    function water(t, amp, offsets) {
-      const rh = H - yH, g = waterX;
-      sceneX.drawImage(skyC, 0, 0); layers.forEach((c, i) => sceneX.drawImage(c, -PAD + offsets[i], 0));
-      g.globalAlpha = 1; g.fillStyle = '#07102a'; g.fillRect(0, 0, W, rh);
+    /* the mirror: rows are one art pixel tall and ripple in art pixels, but the shore they mirror slides in screen pixels, exactly with the mountains above */
+    function water(t, amp, dev) {
+      const rh = H - yH, g = waterX, wide = W * ds;
+      sceneX.drawImage(skyC, 0, 0, W, yH, 0, 0, wide, yH); layers.forEach((c, i) => sceneX.drawImage(c, 0, 0, c.width, yH, -PAD * ds + dev[i], 0, c.width * ds, yH));
+      g.globalAlpha = 1; g.fillStyle = '#07102a'; g.fillRect(0, 0, wide, rh);
       for (let y = 0; y < rh; y++) {
         const src = yH - 1 - Math.floor(y * 1.5); if (src < 0) break;
         const dp = y / rh, off = Math.round(Math.sin(y * 1.3 + t * 2.1) * (0.5 + dp * 1.6) + Math.sin(y * 0.37 - t * 1.3) * dp * 2.5);
-        g.globalAlpha = 0.58 * (1 - dp * 0.75); g.drawImage(sceneC, 0, src, W, 1, off, y, W, 1);
+        g.globalAlpha = 0.58 * (1 - dp * 0.75); g.drawImage(sceneC, 0, src, wide, 1, off * ds, y, wide, 1);
       }
-      g.globalAlpha = 1; g.fillStyle = '#2b6d86'; g.fillRect(0, 0, W, 1);
+      g.globalAlpha = 1; g.fillStyle = '#2b6d86'; g.fillRect(0, 0, wide, 1);
       for (let i = 0; i < Math.round(W / 11); i++) {                  // glints on the water
         const ph = i * 2.399, y = 2 + ((i * 29) % Math.max(1, rh - 4)), x = Math.floor((((i * 0.618) % 1) * W + Math.sin(t * 0.3 + ph) * 8 + W) % W), v = Math.sin(t * 1.6 + ph * 3);
-        if (v < 0.1) continue; g.fillStyle = v > 0.75 ? '#8fffd8' : '#2f7f94'; g.fillRect(x, y, v > 0.75 ? 3 : 5, 1);
+        if (v < 0.1) continue; g.fillStyle = v > 0.75 ? '#8fffd8' : '#2f7f94'; g.fillRect(x * ds, y, (v > 0.75 ? 3 : 5) * ds, 1);
       }
       for (const f of falls) if (f.rows && f.rows.length) {                          // the white of the falls, broken up in the water
-        for (let y = 1; y < Math.min(rh - 2, 20); y++) { const w = Math.max(2, Math.round(f.spread * 2 * (1 - y / 26))) - (y % 2) * 2; g.globalAlpha = 0.5 * (1 - y / 20); g.fillStyle = y % 3 ? '#8dbbe4' : '#eef8ff'; g.fillRect(Math.round(f.foot - w / 2 + offsets[3] + Math.sin(y * 1.2 + t * 3.2) * 1.4), y, Math.max(1, w), 1); }
+        for (let y = 1; y < Math.min(rh - 2, 20); y++) { const w = Math.max(2, Math.round(f.spread * 2 * (1 - y / 26))) - (y % 2) * 2; g.globalAlpha = 0.5 * (1 - y / 20); g.fillStyle = y % 3 ? '#8dbbe4' : '#eef8ff'; g.fillRect(Math.round(f.foot - w / 2 + Math.sin(y * 1.2 + t * 3.2) * 1.4) * ds + dev[3], y, Math.max(1, w) * ds, 1); }
       }
       g.globalAlpha = 1;
-      for (const lx of lights) { g.fillStyle = '#ffd37a'; for (let y = 1; y < 11; y += 2) { g.globalAlpha = 0.5 * (1 - y / 12) * amp; g.fillRect(Math.round(lx + offsets[3] - 2 + Math.sin(y + t * 3)), y, 4, 1); } }
+      for (const lx of lights) { g.fillStyle = '#ffd37a'; for (let y = 1; y < 11; y += 2) { g.globalAlpha = 0.5 * (1 - y / 12) * amp; g.fillRect(Math.round(lx - 2 + Math.sin(y + t * 3)) * ds + dev[3], y, 4 * ds, 1); } }
       g.globalAlpha = 1;
     }
 
@@ -563,12 +564,11 @@
       if (!W) return;
       const intro = o.intro, T = intro == null ? 99 : intro, live = T < 50, amp = intro == null ? 1 : smooth(0.2, 2.2, T);
       const par = o.parallax || [0, 0, 0], devOff = [par[0] * 0.4, par[0], par[1], par[2]].map((v) => Math.round(v));
-      const artOff = devOff.map((v) => clamp(Math.round(v / ds), -PAD, PAD));
       sky(t, amp, o.mx == null ? null : o.mx, o.my == null ? 0.4 : o.my);
       out.globalAlpha = 1; out.drawImage(skyC, 0, 0, W * ds, yH * ds);
       layers.forEach((c, i) => out.drawImage(c, -PAD * ds + devOff[i], 0, c.width * ds, yH * ds));
       drawFalls(t, devOff[3]);
-      water(t, amp, artOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
+      water(t, amp, devOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
       if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
 
       const left = Math.floor((W - LW) / 2), top = yH - 31;                       // the baseline of the name rests on the waterline
