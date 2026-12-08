@@ -244,7 +244,7 @@
   const CHURCH = sprite(['.....y.....', '....yyy....', '.....y.....', '.....k.....', '....kkk....', '....ccc....', '....cYc....', '...kkkkk...', '..kkkkkkk..', '.kkkkkkkkk.', '.ccccccccc.', '.cYccccCYc.', '.cYccoccYc.', '.ccccocccc.', '.CCCCoCCCC.'], { ...BC, k: '#33406a' });
   const JETTY = sprite(['LLLLLLLLLLLLLL', '.m...m...m...m', '.m...m...m...m'], BC);
   /* each fjord has its own village: [houses on the left, houses on the right, church, boathouses] — same order as FjordlysArt.FJORDS */
-  const VILLAGES = [[3, 1, 1, 1], [1, 0, 0, 1], [0, 2, 0, 1], [4, 2, 1, 0], [2, 5, 1, 1], [1, 3, 0, 0], [2, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 0], [0, 3, 1, 0], [5, 4, 0, 3], [3, 0, 0, 1], [0, 4, 1, 1], [2, 3, 0, 2], [4, 1, 0, 0]];
+  const VILLAGES = [[1, 4, 1, 1], [1, 0, 0, 1], [0, 2, 0, 1], [4, 2, 1, 0], [2, 5, 1, 1], [1, 3, 0, 0], [2, 0, 0, 2], [0, 1, 0, 1], [1, 1, 0, 0], [0, 3, 1, 0], [5, 4, 0, 3], [3, 0, 0, 1], [0, 4, 1, 1], [2, 3, 0, 2], [4, 1, 0, 0]];
 
   /* ═════════ the scene ═════════ */
   const SKY = ['#04051a', '#060a24', '#09102f', '#0c173a', '#0f2046', '#132b53', '#19395f'].map(u32);
@@ -257,13 +257,99 @@
     { fill: '#09122a', lit: '#11213f', dark: '#050b1d', rim: '#2e5982', snow: '#8fb0d4', snowD: '#4b6d97' },
   ];
 
+  /* waterfalls, where a fjord is known for them: [position across the picture, width in art pixels]. Geiranger has the Seven Sisters: one broad, two thin. */
+  const FALLS = { Geirangerfjord: [[0.115, 7], [0.045, 3], [0.19, 4]], 'Nærøyfjord': [[0.13, 6], [0.87, 4]] };
+
   function create(canvas, { fjord = 0, seed = 11, blend = null } = {}) {
     const ix = ((fjord % Art.FJORDS.length) + Art.FJORDS.length) % Art.FJORDS.length, F = Art.FJORDS[ix];
     const out = canvas.getContext('2d', { alpha: false });
-    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0;
+    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0, falls = [];
     const [titleC, titleX] = mk(TW, TH), titleImg = titleX.createImageData(TW, TH), [drapeC, drapeX] = mk(DW, DH), drapeImg = drapeX.createImageData(DW, DH);
     let titleKey = '';
     const PAD = 16;
+
+    /* where the water comes down: beside the name, never on top of each other */
+    function planFalls() {
+      const edgeL = Math.floor((W - LW) / 2) - 8, edgeR = Math.floor((W + LW) / 2) + 8, out = [];
+      for (const [u, wide] of FALLS[F.name] || []) {
+        const w = W < 240 ? Math.min(wide, 4) : wide;                              // on a narrow screen, slimmer, so the spray stays off the name
+        const x = u < 0.5 ? Math.min(Math.round(u * W), edgeL) : Math.max(Math.round(u * W), edgeR);
+        if (x > 3 && x < W - 4 && out.every((f) => Math.abs(f.x - x) > f.w + w + 3)) out.push({ x, w });
+      }
+      return out;
+    }
+    const nearFall = (a, b, pad) => falls.some((f) => a < f.x + f.w + pad && b > f.x - pad);
+
+    /* The course of each fall down the near wall (T gives the ridge): it springs from a gully, slides with the slope, tumbles sideways off two rock
+       shelves, and fans out at the foot. Wet rock is painted into the layer; the water itself is drawn every frame. */
+    function carveFalls(g, T) {
+      falls.forEach((f, k) => {
+        const rnd = Art.rng(ix * 131 + k * 977 + 5); for (let i = 0; i < 4; i++) rnd();
+        const ridge = T(PAD + f.x), top = ridge + Math.max(3, Math.round((yH - ridge) * (0.1 + 0.14 * rnd() * (k ? 1 : 0)))), h = yH - top;
+        f.rows = []; f.foam = [];
+        if (h < 18) return;
+        const slope = f.x < W / 2 ? 1 : -1, l1 = top + Math.round(h * (0.24 + 0.12 * rnd())), l2 = top + Math.round(h * (0.56 + 0.14 * rnd()));
+        let c = f.x, step = 7 + Math.floor(rnd() * 5);                                      // centre of the stream
+        for (let y = top; y < yH; y++) {
+          const u = (y - top) / h, fan = Math.max(0, y - (yH - 7));
+          let w = Math.max(2, Math.round(2 + (f.w - 2) * Math.min(1, u * 1.25))) + (fan >> 1);
+          if (--step <= 0) { c += rnd() < 0.85 ? slope : -slope; step = 8 + Math.floor(rnd() * 8); }
+          if (y === l1 || y === l2) {                                                       // a shelf: the water runs along it, then drops again further over
+            const jump = (rnd() < 0.75 ? slope : -slope) * (1 + Math.floor(rnd() * 2));
+            const a = Math.min(c, c + jump) - (w >> 1), b = Math.max(c, c + jump) + ((w - 1) >> 1);
+            f.rows.push({ y, x0: a, x1: b, shelf: true }, { y: y + 1, x0: a + (jump > 0 ? 1 : 0), x1: b - (jump < 0 ? 1 : 0) });
+            f.foam.push({ y, x0: a, x1: b });
+            c += jump; y += 1; continue;
+          }
+          f.rows.push({ y, x0: c - (w >> 1), x1: c + ((w - 1) >> 1) });
+        }
+        f.foot = c; f.spread = Math.round(f.w * 0.9) + 4;
+        // the gully it springs from, ragged wet rock along the sides, the shelves
+        const lip = f.rows[0];
+        g.fillStyle = '#4a7aa8'; g.fillRect(PAD + lip.x0 - 2, top, 2, 1); g.fillRect(PAD + lip.x1 + 1, top, 2, 1); g.fillRect(PAD + lip.x0, top - 1, lip.x1 - lip.x0 + 1, 1);
+        g.fillStyle = '#02060f';
+        for (const r of f.rows) { if (rnd() < 0.55) g.fillRect(PAD + r.x0 - 1, r.y, 1, 1); if (rnd() < 0.55) g.fillRect(PAD + r.x1 + 1, r.y, 1, 1); }
+        for (const l of f.foam) {
+          g.fillStyle = '#02060f'; g.fillRect(PAD + l.x0 - 1, l.y + 2, l.x1 - l.x0 + 3, 1);
+          g.fillStyle = '#2c4f7a'; g.fillRect(PAD + l.x0 - 3, l.y + 1, 3, 1); g.fillRect(PAD + l.x1 + 1, l.y + 1, 3, 1);
+          g.fillStyle = '#4a7aa8'; g.fillRect(PAD + l.x0 - 2, l.y, 2, 1); g.fillRect(PAD + l.x1 + 1, l.y, 2, 1);
+        }
+      });
+    }
+
+    /* the running water: streaks sliding down with ragged edges, white breaking on the shelves, a round cloud of spray at the foot */
+    function drawFalls(t, off) {
+      const px = (x, y, c) => { out.fillStyle = c; out.fillRect(x * ds + off, y * ds, ds, ds); };
+      falls.forEach((f, k) => {
+        if (!f.rows || !f.rows.length) return;
+        const flow = Math.floor(t * 18);
+        out.globalAlpha = 0.22; for (const r of f.rows) { px(r.x0 - 1, r.y, '#8dbbe4'); px(r.x1 + 1, r.y, '#8dbbe4'); } out.globalAlpha = 1;
+        for (const r of f.rows) for (let x = r.x0; x <= r.x1; x++) {
+          const edge = r.x1 - r.x0 >= 2 && (x === r.x0 || x === r.x1), phase = (((r.y - flow + ((x * 5 + k * 3) % 11)) % 11) + 11) % 11;
+          if (edge && phase > 7) continue;                                                    // the edge breaks up as it falls
+          px(x, r.y, edge ? (phase < 3 ? '#a9d2f4' : '#4c80b6') : phase < 3 ? '#ffffff' : phase < 7 ? '#c6e4fb' : '#7fb2e0');
+          if (!edge && phase === 9 && (x + r.y) % 3 === 0) px(x, r.y, '#4c80b6');
+        }
+        for (const l of f.foam) for (let x = l.x0 - 1; x <= l.x1 + 1; x++) {
+          const v = (((x * 3 + Math.floor(t * 10) + k) % 5) + 5) % 5;
+          if (x >= l.x0 && x <= l.x1) px(x, l.y, v < 3 ? '#ffffff' : '#c6e4fb');
+          if (v === 0) px(x, l.y - 1, '#e6f4ff'); else if (v === 3) px(x, l.y + 1, '#a9d2f4');
+        }
+        const s = f.spread, tall = 3 + Math.round(f.w * 0.7), cx = f.foot, puff = Math.floor(t * 6);
+        for (let dx = -s; dx <= s; dx++) {
+          const top = Math.round(tall * Math.sqrt(Math.max(0, 1 - (dx * dx) / (s * s + 1))) + Math.sin(dx * 1.9 + t * 5 + k) * 1.1);
+          for (let i = 0; i < top; i++) {
+            const y = yH - 1 - i, q = i / Math.max(1, top);
+            if (q > 0.35 && bay(cx + dx + puff, y + puff) < (q - 0.35) * 1.5) continue;
+            px(cx + dx, y, q < 0.35 ? '#f2faff' : q < 0.65 ? '#cfe7fb' : '#8dbbe4');
+          }
+        }
+        for (let i = 0; i < 4 + f.w; i++) {                                                    // drops thrown out of the spray
+          const age = (((t * 1.3 + i * 0.37 + k * 0.2) % 1) + 1) % 1, dir = i % 2 ? 1 : -1;
+          px(cx + dir * Math.round(s * 0.5 + age * (3 + (i % 3))), yH - 1 - Math.round(Math.sin(age * Math.PI) * (tall + 2 + (i % 3))), age < 0.5 ? '#e6f4ff' : '#8dbbe4');
+        }
+      });
+    }
 
     function village(g, T) {
       const rnd = Art.rng(ix * 7919 + 331), plan = VILLAGES[ix % VILLAGES.length], [nl, nr, church, boathouses] = plan;
@@ -281,11 +367,11 @@
           if (left < 1 || left + spr.width > W - 1) break;
           const ground = yH - T(PAD + left + (spr.width >> 1));                            // how high the shore climbs here
           x += side * (spr.width - 2 + Math.floor(rnd() * 7));
-          if (ground < 3) continue;                                                          // open water: nothing to build on
+          if (ground < 3 || nearFall(left, left + spr.width, 5)) continue;                   // open water, or a waterfall: nothing to build on
           high = !high;
           const lift = spr === NAUST ? 0 : high ? Math.max(0, Math.min(3 + Math.floor(rnd() * 8), ground - 6)) : 0;
           built.push({ spr, left, lift });
-          if (spr === NAUST && rnd() < 0.8) built.push({ spr: JETTY, left: left + (side < 0 ? spr.width - 3 : -JETTY.width + 3), lift: -0.5 });
+          if (spr === NAUST && rnd() < 0.8 && !nearFall(left - 14, left + spr.width + 14, 3)) built.push({ spr: JETTY, left: left + (side < 0 ? spr.width - 3 : -JETTY.width + 3), lift: -0.5 });
         }
       });
       built.sort((p, q) => q.lift - p.lift);                                                // the ones higher up first, so those in front overlap them
@@ -299,7 +385,7 @@
 
     function mountains() {
       const R = Art.fjordRidges(ix, seed, W, H, yH, PAD), n = Art.noise1(97 + ix), snowK = [0.9, 0.95, 1, 1], hs = [0.6, 0.5, 0.75, 1];
-      lights = [];
+      lights = []; falls = planFalls();
       return R.map(({ ridge }, li) => {
         const width = W + PAD * 2, [c, g] = mk(width, yH), img = g.createImageData(width, yH), d = new Uint32Array(img.data.buffer), P = LAYERS[li];
         const col = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, u32(v)])), mist = u32(li === 3 ? '#0f2748' : '#1f466c');
@@ -324,13 +410,14 @@
         if (li === 2 || li === 3) {                                  // pine woods along the shore
           const rnd = Art.rng(seed * 71 + li * 13 + ix * 5), dark = li === 3 ? '#030716' : '#091730', edge = li === 3 ? '#2a6a80' : '#34718c';
           for (let x = 2; x < width - 2; x += 3 + Math.floor(rnd() * 3)) {
-            const above = yH - T(x); if (above < 5 || n(x * 0.07 + li * 11) < 0.42) continue;
+            const above = yH - T(x); if (above < 5 || n(x * 0.07 + li * 11) < 0.42 || nearFall(x - PAD - 3, x - PAD + 3, 4)) continue;
             const tall = 4 + Math.floor(rnd() * (li === 3 ? 7 : 4)), base = yH - 1 - Math.floor(rnd() * Math.min(7, above - 4));
             for (let i = 0; i < tall; i++) { const half = Math.floor((i * 3) / tall) + (i > 0 && i % 2 === 0 ? 1 : 0); g.fillStyle = dark; g.fillRect(x - half, base - tall + i, half * 2 + 1, 1); if (i % 2 === 0) { g.fillStyle = edge; g.fillRect(x - side0(x) * half, base - tall + i, 1, 1); } }
           }
           function side0(x) { return x - PAD < W / 2 ? -1 : 1; }
         }
         if (li === 3) {                                              // this fjord's village, at the foot of the walls and clear of the name
+          carveFalls(g, T);
           village(g, T);
         }
         return c;
@@ -425,6 +512,10 @@
         const ph = i * 2.399, y = 2 + ((i * 29) % Math.max(1, rh - 4)), x = Math.floor((((i * 0.618) % 1) * W + Math.sin(t * 0.3 + ph) * 8 + W) % W), v = Math.sin(t * 1.6 + ph * 3);
         if (v < 0.1) continue; g.fillStyle = v > 0.75 ? '#8fffd8' : '#2f7f94'; g.fillRect(x, y, v > 0.75 ? 3 : 5, 1);
       }
+      for (const f of falls) if (f.rows && f.rows.length) {                          // the white of the falls, broken up in the water
+        for (let y = 1; y < Math.min(rh - 2, 20); y++) { const w = Math.max(2, Math.round(f.spread * 2 * (1 - y / 26))) - (y % 2) * 2; g.globalAlpha = 0.5 * (1 - y / 20); g.fillStyle = y % 3 ? '#8dbbe4' : '#eef8ff'; g.fillRect(Math.round(f.foot - w / 2 + offsets[3] + Math.sin(y * 1.2 + t * 3.2) * 1.4), y, Math.max(1, w), 1); }
+      }
+      g.globalAlpha = 1;
       for (const lx of lights) { g.fillStyle = '#ffd37a'; for (let y = 1; y < 11; y += 2) { g.globalAlpha = 0.5 * (1 - y / 12) * amp; g.fillRect(Math.round(lx + offsets[3] - 2 + Math.sin(y + t * 3)), y, 4, 1); } }
       g.globalAlpha = 1;
     }
@@ -437,6 +528,7 @@
       sky(t, amp, o.mx == null ? null : o.mx, o.my == null ? 0.4 : o.my);
       out.globalAlpha = 1; out.drawImage(skyC, 0, 0, W * ds, yH * ds);
       layers.forEach((c, i) => out.drawImage(c, -PAD * ds + devOff[i], 0, c.width * ds, yH * ds));
+      drawFalls(t, devOff[3]);
       water(t, amp, artOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
       if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
       if (o.boats) boats(t);
