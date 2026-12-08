@@ -153,7 +153,7 @@ a.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.3)}
 }
 
 /* reveal */
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s var(--ease),transform .9s var(--ease);will-change:opacity,transform}
 .reveal.in{opacity:1;transform:none}
 
 /* text pages (privacy, press kit) */
@@ -255,14 +255,13 @@ html[data-style=pixel] .card.ghost{box-shadow:none;border:4px dotted #24406a}
 html[data-style=pixel] .car-nav button{background:#16244e;border-radius:0}
 html[data-style=pixel] .cover.empty{background-image:url(../assets/games/placeholder-pixel.svg);image-rendering:pixelated}
 /* the page below the hero: a starry night with a stepped skyline between the sections */
-html[data-style=pixel] .section{background-color:#070b20;background-image:radial-gradient(circle,#5f7fb6 1px,transparent 1.5px),radial-gradient(circle,#33508a 1px,transparent 1.5px);background-size:236px 188px,148px 132px;background-position:20px 30px,90px 70px}
+html[data-style=pixel] .section{background-color:#070b20;background-image:url(../assets/pixel/stars-a.svg),url(../assets/pixel/stars-b.svg);background-position:0 0,211px 137px}
 html[data-style=pixel] .section.alt{background-color:#0a1130;border:0}
 html[data-style=pixel] .section.alt::before{content:"";position:absolute;left:0;right:0;top:0;height:32px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='192' height='32' shape-rendering='crispEdges'><path fill='%23070b20' d='M0 0h192v8h-12v4h-4v4h-4v-4h-4v-4h-20v4h-4v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4h-4v-4h-32v4h-4v4h-4v-4h-4v-4h-24v4h-4v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4h-4v-4H0z'/></svg>") repeat-x}
 html[data-style=pixel] .defs div{border-top:4px dotted #24406a}html[data-style=pixel] .defs div:last-child{border-bottom:4px dotted #24406a}
 html[data-style=pixel] .defs div{grid-template-columns:7.2rem 1fr}
 html[data-style=pixel] .status i{animation:blink 1.2s steps(2) infinite;box-shadow:none}
 @keyframes blink{50%{opacity:.25}}
-html[data-style=pixel] .reveal{transition-timing-function:steps(6)}
 html[data-style=pixel] .footer{border-top:4px solid #101c40;background:#050920}
 html[data-style=pixel] .foot-note{border-top:4px dotted #24406a}
 @media (max-width:640px){
