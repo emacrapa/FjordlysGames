@@ -260,7 +260,7 @@
   function create(canvas, { fjord = 0, seed = 11, blend = null } = {}) {
     const ix = ((fjord % Art.FJORDS.length) + Art.FJORDS.length) % Art.FJORDS.length, F = Art.FJORDS[ix];
     const out = canvas.getContext('2d', { alpha: false });
-    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, falls = [], lights = [], fadeC = null, fadeH = 0;
+    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0;
     const [titleC, titleX] = mk(TW, TH), titleImg = titleX.createImageData(TW, TH), [drapeC, drapeX] = mk(DW, DH), drapeImg = drapeX.createImageData(DW, DH);
     let titleKey = '';
     const PAD = 16;
@@ -299,7 +299,7 @@
 
     function mountains() {
       const R = Art.fjordRidges(ix, seed, W, H, yH, PAD), n = Art.noise1(97 + ix), snowK = [0.9, 0.95, 1, 1], hs = [0.6, 0.5, 0.75, 1];
-      falls = []; lights = [];
+      lights = [];
       return R.map(({ ridge }, li) => {
         const width = W + PAD * 2, [c, g] = mk(width, yH), img = g.createImageData(width, yH), d = new Uint32Array(img.data.buffer), P = LAYERS[li];
         const col = Object.fromEntries(Object.entries(P).map(([k, v]) => [k, u32(v)])), mist = u32(li === 3 ? '#0f2748' : '#1f466c');
@@ -332,7 +332,6 @@
         }
         if (li === 3) {                                              // this fjord's village, at the foot of the walls and clear of the name
           village(g, T);
-          for (const fx of F.falls || []) { const x = Math.round(PAD + fx * W); if (x >= 0 && x < width) falls.push({ x: x - PAD, y: T(x) + Math.round((yH - T(x)) * 0.12) }); }
         }
         return c;
       });
@@ -438,7 +437,6 @@
       sky(t, amp, o.mx == null ? null : o.mx, o.my == null ? 0.4 : o.my);
       out.globalAlpha = 1; out.drawImage(skyC, 0, 0, W * ds, yH * ds);
       layers.forEach((c, i) => out.drawImage(c, -PAD * ds + devOff[i], 0, c.width * ds, yH * ds));
-      falls.forEach((f, k) => { for (let y = f.y + ((k * 5) % 9); y < yH; y++) { const flow = (((y * 3 - Math.floor(t * 14) + k * 4) % 9) + 9) % 9; if (flow > 5) continue; out.fillStyle = flow < 2 ? '#cfe9ff' : '#5f8fbb'; out.fillRect((f.x + Math.round(Math.sin(y * 0.35 + k * 2) * 0.7)) * ds + devOff[3], y * ds, ds, ds); } });
       water(t, amp, artOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
       if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
       if (o.boats) boats(t);

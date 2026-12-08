@@ -106,12 +106,12 @@ $$('.reveal').forEach((el) => io.observe(el));
     style = name; document.documentElement.dataset.style = name;
     $$('.styles button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.style === name)));
     $('#fjord-name').textContent = inst.fjordName + ', Norway';
-    restyleLogos(name); fit(); t0 = performance.now(); if (reduce) inst.render(20, {});
+    restyleLogos(name); fit(); t0 = performance.now(); if (reduce) inst.render(20, { boats: true });
   };
   if (SWITCH) $('.styles').hidden = false;
   $$('.styles button').forEach((b) => b.addEventListener('click', () => { if (b.dataset.style !== style) { use(b.dataset.style); store.set(b.dataset.style); } }));
   use(style);
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) inst.render(20, {}); }, 200); });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); if (reduce) inst.render(20, { boats: true }); }, 200); });
   if (reduce) return;
   let lastMove = -1e5, px = 0.5, py = 0.5, mx = 0.5, my = 0.5, running = true, last = 0, rect = hero.getBoundingClientRect(), slow = 0, cool = 0;
   const upd = () => { rect = hero.getBoundingClientRect(); };
@@ -129,7 +129,7 @@ $$('.reveal').forEach((el) => io.observe(el));
     if (slow > 25 && lowered < 2 && now - cool > 4000) { slow = 0; lowered++; quality = Math.max(0.7, quality * 0.85); cool = now; fit(); }
     const ease = 1 - Math.exp(-Math.min(dt, 100) / 130); mx += (clamp01(px) - mx) * ease; my += (clamp01(py) - my) * ease;                         // smoothed pointer, both axes for the aurora
     const T = (now - t0) / 1000, k = inst.size[1] / 1080;
-    inst.render(T + 20, { intro: T < 5.4 ? T : null, boats: T > 6, fast: true, mx, my, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });   // the mountains only drift sideways
+    inst.render(T + 20, { intro: T < 5.4 ? T : null, boats: true, fast: true, mx, my, parallax: [(mx - 0.5) * -10 * k, (mx - 0.5) * -22 * k, (mx - 0.5) * -40 * k] });   // the mountains only drift sideways
   };
   const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   requestAnimationFrame(frame);
