@@ -21,7 +21,7 @@ function svg(c) {
     const col = hex(i); let n = 1; while (x + n < c.width && d[i + n * 4 + 3] && hex(i + n * 4) === col) n++;
     (paths[col] = paths[col] || []).push(`M${x} ${y}h${n}v1h${-n}z`); x += n;
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.width} ${c.height}" width="${c.width * 8}" height="${c.height * 8}" shape-rendering="crispEdges">${Object.entries(paths).map(([col, p]) => `<path fill="${col}" d="${p.join('')}"/>`).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${c.width} ${c.height}" width="${c.width * (c.width > 200 ? 2 : 8)}" height="${c.height * (c.width > 200 ? 2 : 8)}" shape-rendering="crispEdges">${Object.entries(paths).map(([col, p]) => `<path fill="${col}" d="${p.join('')}"/>`).join('')}</svg>`;
 }
 /* c scaled by a whole number to fit inside w×h, centred (transparent or on a colour) */
 function fitted(c, w, h, bg, pad = 0) {

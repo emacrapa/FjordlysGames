@@ -234,7 +234,7 @@ html[data-style=pixel] .kit-view img{image-rendering:pixelated}
 html[data-style=pixel] .defs dt{font:400 24px var(--f-head);color:var(--green)}
 html[data-style=pixel] .foot-brand{font:400 16px/1.8 var(--f-head)}
 html[data-style=pixel] .mail{font:400 24px/1.6 var(--f-head);border-bottom:4px solid #46e0b8}
-html[data-style=pixel] .brand img.px{height:43px;width:auto;image-rendering:auto}
+html[data-style=pixel] .brand img.px{height:45px;width:auto}
 html[data-style=pixel] .foot-brand img.px{width:49px;height:49px}
 html[data-style=pixel] .nav.solid{background:#070b20;box-shadow:0 4px 0 #101c40}
 /* frames with notched corners */
