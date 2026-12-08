@@ -21,7 +21,7 @@ function page(g) {
 <meta name="description" content="${esc(g.summary)}">
 <meta name="theme-color" content="#050914">
 <link rel="canonical" href="${SITE}/games/${g.slug}.html">
-<link rel="icon" href="../assets/pixel/mark.png" type="image/png">
+<link rel="icon" href="../assets/pixel/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../assets/pixel/apple-touch.png">
 <link rel="preload" href="../fonts/FjordlysPixel.ttf" as="font" type="font/ttf" crossorigin>
 <meta property="og:title" content="${esc(g.title)} — Fjordlys Games">

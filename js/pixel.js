@@ -14,77 +14,92 @@
   const u32 = (hex) => { const n = parseInt(hex.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n & 0xff00) | (n >> 16)) >>> 0; };   // little-endian RGBA
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return [c, c.getContext('2d')]; };
 
-  /* ═════════ the logo, set by hand on a pixel grid: one weight (5 px), x-height 20, baseline on row 29 ═════════ */
-  const LW = 124, LH = 39;
-  const run = (set, x, y, a, b) => { for (let c = a; c <= b; c++) set(x + c, y); };
-  const stem = (set, x, y0, y1, top = true, bottom = true) => { for (let y = y0; y <= y1; y++) { const cap = (y === y0 && top) || (y === y1 && bottom); run(set, x, y, cap ? 1 : 0, cap ? 3 : 4); } };
-  const OUT = [6, 4, 3, 2, 1, 1, 0, 0, 0, 0], INN = [3, 1, 1, 0, 0];
-  const ring = (set, x, y) => {
-    for (let r = 0; r < 20; r++) {
-      const o = OUT[Math.min(r, 19 - r)];
-      for (let c = o; c <= 19 - o; c++) { if (r >= 5 && r <= 14) { const i = INN[Math.min(r - 5, 14 - r)]; if (c >= 5 + i && c <= 14 - i) continue; } set(x + c, y + r); }
-    }
-  };
-  const S_ROWS = ['....#######....', '..###########..', '.#############.', '######...#####.', '#####.....###..', '#####..........', '######.........', '########.......', '.###########...', '..############.',
-    '....###########', '.......########', '.........######', '..........#####', '..........#####', '.###.....######', '#####...######.', '##############.', '.############..', '...########....'];
-  const GLYPHS = [
-    (set) => { const x = 0; [[5, 9], [3, 10], [2, 10], [2, 10], [2, 9], [2, 7]].forEach(([a, b], i) => run(set, x, i, a, b)); stem(set, 2, 6, 29, false, true); [[1, 10], [0, 11], [0, 11], [0, 11], [1, 10]].forEach(([a, b], i) => run(set, x, 11 + i, a, b)); },
-    (set) => { stem(set, 16, 10, 33, true, false); [[14, 20], [13, 20], [13, 20], [13, 19], [14, 17]].forEach(([a, b], i) => run(set, 0, 34 + i, a, b)); },
-    (set) => ring(set, 23, 10),
-    (set) => { stem(set, 45, 10, 29); [[6, 11], [4, 12], [2, 12], [0, 12], [0, 11], [0, 6], [0, 5]].forEach(([a, b], i) => run(set, 45, 10 + i, a, b)); },
-    (set) => { ring(set, 60, 10); stem(set, 75, 0, 29, true, false); run(set, 75, 29, 0, 3); },
-    (set) => stem(set, 82, 0, 29),
-    (set) => {
-      const x = 89, O = [5, 3, 2, 1, 1, 0, 0, 0, 0], I = [2, 1, 0, 0];
-      stem(set, x, 10, 21, true, false); stem(set, x + 13, 10, 33, true, false);
-      for (let y = 21; y <= 29; y++) { const o = O[29 - y]; for (let c = o; c <= 17 - o; c++) { if (y <= 24) { const i = I[24 - y]; if (c >= 5 + i && c <= 12 - i) continue; } set(x + c, y); } }
-      [[12, 17], [9, 17], [8, 16], [8, 15], [9, 13]].forEach(([a, b], i) => run(set, x, 34 + i, a, b));
-    },
-    (set) => S_ROWS.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') set(109 + i, 10 + j); }),
-  ];
-  /* the pen: for each letter the paths it is written with (grid coordinates) */
-  const circle = (cx, cy, r) => { const p = []; for (let i = 0; i <= 14; i++) { const a = -0.9 - (i / 14) * Math.PI * 2; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; };
+  /* ═════════ the logo ═════════ one weight (9 px), x-height 41 (odd, so the o has a true centre pixel), baseline on row 60.
+     The name has its own, finer pixel grid: one logo pixel is about half a scene pixel. */
+  const LW = 249, LH = 79, HALF = 4.5;
+  const arc = (cx, cy, r, a0, a1, n = 28) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + (a1 - a0) * i / n) * Math.PI) / 180; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  const bez = (a, b, c, d, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); });
+  /* the strokes, in the order the pen writes them: [letter, points] */
   const PEN = [
-    [0, [[10, 2], [5, 3], [4, 8], [4, 29]]], [0, [[0, 13], [11, 13]]], [1, [[18, 11], [18, 33], [17, 36], [14, 37]]], [2, circle(32.5, 19.5, 7.5)],
-    [3, [[47, 29], [47, 12]]], [3, [[47, 16], [50, 13], [56, 12]]], [4, circle(69.5, 19.5, 7.5)], [4, [[77, 1], [77, 29]]], [5, [[84, 1], [84, 29]]],
-    [6, [[91, 11], [91, 22], [95, 27], [100, 27], [104, 23]]], [6, [[104, 11], [104, 33], [102, 36], [98, 37]]],
-    [7, [[121, 13], [116, 11], [111, 13], [112, 17], [117, 20], [121, 23], [120, 27], [115, 28], [110, 26]]],
+    [0, [[21, 4], ...arc(18, 14, 10, 270, 180), [8, 56]]], [0, [[4, 24], [21, 24]]],
+    [1, [[32, 24], [32, 66], ...arc(23, 66, 9, 0, 90), [22, 75]]],
+    [2, arc(61, 40, 16, -50, -410, 72)],
+    [3, [[90, 56], [90, 24]]], [3, [[90, 37], ...arc(103, 37, 13, 180, 270), ...arc(103, 41, 17, 270, 292, 8)]],
+    [4, arc(135, 40, 16, -50, -410, 72)], [4, [[151, 4], [151, 56]]],
+    [5, [[165, 4], [165, 56]]],
+    [6, [[179, 24], [179, 43], ...arc(192, 43, 13, 180, 0)]], [6, [[205, 24], [205, 64], ...arc(194, 64, 11, 0, 90), [191, 75]]],
+    [7, [...bez([240, 30], [237, 25], [233, 24], [229, 24]), ...bez([229, 24], [222, 24], [218, 27], [218, 32]), ...bez([218, 32], [218, 37], [223, 38], [229, 40]),
+      ...bez([229, 40], [236, 41.5], [240, 43], [240, 48]), ...bez([240, 48], [240, 54], [235, 56], [229, 56]), ...bez([229, 56], [224, 56], [220, 54], [218, 51])]],
   ];
   const WRITE0 = 0.9, WRITE1 = 3.0;
   const SAMPLES = (() => {
     const len = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
-    const total = PEN.reduce((s, [, p]) => s + len(p), 0), pause = 0.04, avail = WRITE1 - WRITE0 - pause * (PEN.length - 1), out = [];
+    const total = PEN.reduce((s, [, p]) => s + len(p), 0), pause = 0.035, avail = WRITE1 - WRITE0 - pause * (PEN.length - 1), out = [];
     let t = WRITE0;
     for (const [g, p] of PEN) {
       const L = len(p), dur = (L / total) * avail; let done = 0;
-      for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d)); for (let k = 0; k <= n; k++) out.push({ g, x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, t: t + ((done + d * k / n) / L) * dur }); done += d; }
+      for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!d) continue; const n = Math.max(1, Math.ceil(d)); for (let k = 0; k <= n; k++) out.push({ g, x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, t: t + ((done + d * k / n) / L) * dur }); done += d; }
       t += dur + pause;
     }
     return out;
   })();
-  const GLYPH_END = GLYPHS.map((_, g) => Math.max(...SAMPLES.filter((s) => s.g === g).map((s) => s.t)));
+  const GLYPH_END = [0, 1, 2, 3, 4, 5, 6, 7].map((g) => Math.max(...SAMPLES.filter((s) => s.g === g).map((s) => s.t)));
   /* mask: for every grid cell, the moment the pen reaches it (0 = not part of the name) */
   const WHEN = (() => {
+    const segs = []; for (const [, p] of PEN) for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]);
+    const dist = (x, y, [a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, u = l ? clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l) : 0; return Math.hypot(x - a[0] - dx * u, y - a[1] - dy * u); };
+    const mask = new Uint8Array(LW * LH);
+    for (const s of segs) {
+      const x0 = Math.max(0, Math.floor(Math.min(s[0][0], s[1][0]) - 6)), x1 = Math.min(LW - 1, Math.ceil(Math.max(s[0][0], s[1][0]) + 6));
+      const y0 = Math.max(0, Math.floor(Math.min(s[0][1], s[1][1]) - 6)), y1 = Math.min(LH - 1, Math.ceil(Math.max(s[0][1], s[1][1]) + 6));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (dist(x, y, s) <= HALF + 0.02) mask[y * LW + x] = 1;
+    }
+    const on = (x, y) => (x >= 0 && y >= 0 && x < LW && y < LH ? mask[y * LW + x] : 0);
+    for (let pass = 0; pass < 2; pass++) for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) {   // tidy the pixel outline: no lonely bumps, no one-pixel notches
+      const n = on(x - 1, y) + on(x + 1, y) + on(x, y - 1) + on(x, y + 1);
+      if (mask[y * LW + x] && n <= 1) mask[y * LW + x] = 0; else if (!mask[y * LW + x] && n >= 3) mask[y * LW + x] = 1;
+    }
     const m = new Float32Array(LW * LH);
-    GLYPHS.forEach((draw, g) => {
-      const mine = SAMPLES.filter((s) => s.g === g);
-      draw((x, y) => { if (x < 0 || y < 0 || x >= LW || y >= LH) return; let best = 1e9, t = WRITE0; for (const s of mine) { const d = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y); if (d < best) { best = d; t = s.t; } } m[y * LW + x] = t; });
-    });
+    for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) if (mask[y * LW + x]) { let best = 1e9, t = WRITE0; for (const s of SAMPLES) { const d = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y); if (d < best) { best = d; t = s.t; } } m[y * LW + x] = t; }
     return m;
   })();
 
-  /* the window in the "o" (10×10, inside the ring at 28..37 / 15..24): sky, aurora, a star, two cliffs, water, a drakkar with a red sail — mirrored left/right */
-  const WIN = ['..aaaaaa..', '.bbb..bbb.', 'bbbbWWbbbb', 'KcccWWcccK', 'KKgggggggK', 'KKggrrggKK', 'KKKehrhKKK', 'wwhhhhhhww', '.vvvuuvvv.', '..vvvvvv..'];
-  const WINC = { a: '#2a2a86', b: '#1d4a8e', c: '#1f78a0', g: '#7dffc9', K: '#060b1a', W: '#ffffff', r: '#d8443a', h: '#6a3620', e: '#e8b25a', w: '#2a8294', v: '#12486a', u: '#46e0b8', '.': '#0c2f52' };
+  const BC = { o: '#0b0a14', h: '#4a2616', H: '#8a4c26', L: '#b8733a', s: '#d23f36', S: '#97282b', w: '#f2ead6', W: '#c9bfa8', m: '#3a2416', y: '#f0c04e', b: '#4a7ed0', g: '#5fc98a', c: '#e9eef6', C: '#a9b8cc', Y: '#ffd37a', R: '#c64238', r: '#8a2a2c', u: '#2f64a8', U: '#1d3f6e', k: '#16202f' };
+  /* the drakkar of the window, at two sizes; both are an odd number wide, so the mast stands on the centre pixel */
+  const MINI = ['.........m.........', '.....mmmmmmmmm.....', '.....swwsssswws....', '.....swwsssswws....', '.....swwsssswws....', '.....SwwSSSSwwS....', '.........m......HH.', '.H.......m.....HyHL', '.HH......m.....HH..', '..HLLLLLLLLLLLLH...', '..HHyyHbbHyyHbbH...', '...hhhhhhhhhhhh....'];
+  const TINY = ['.....m.....', '.mmmmmmmmm.', '..swswsws..', '..swswsws..', '..SwSwSwS..', '.....m...H.', 'H....m..HyH', 'HLLLLLLLLH.', '.hybhybhh..'];
 
-  const STAR = ['....#....', '....#....', '...###...', '..#####..', '#########', '..#####..', '...###...', '....#....', '....#....'];
-  const STAR2 = ['.........', '....#....', '....#....', '...###...', '.#######.', '...###...', '....#....', '....#....', '.........'];
+  /* the view through the window: sky, an aurora that sweeps up to one side, a star one pixel wide at its tips, two cliffs, water, a drakkar.
+     R = radius in pixels (the window is 2R+1 across); mono = a single colour. */
+  function paintWindow(put, cx, cy, R, mono, reach = 0.4) {
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      if (dx * dx + dy * dy > (R + reach) * (R + reach)) continue;
+      const nx = dx / R, ny = dy / R, ax = Math.abs(nx), x = cx + dx, y = cy + dy;
+      const top = -0.32 + (0.95 - ax) * 1.45 + ((Math.abs(dx) % 3) === 0 ? 0.06 : 0), onCliff = ax > 0.4 && ny >= top && ny < 0.46;
+      const rim = onCliff && ny - top < 1.5 / R;
+      if (mono) { if (rim || (dy === Math.round(R * 0.5) && ax > 0.5)) put(x, y, mono); continue; }
+      let col = ny < -0.55 ? '#1e1f5c' : ny < -0.2 ? '#2a2a86' : ny < 0.12 ? '#1d4a8e' : '#1f6a86';
+      const hem = 0.02 - 0.24 * nx + 0.13 * Math.sin(nx * 3.6 + 0.9), k = (hem - ny) * R, tall = R * (0.44 + 0.2 * nx);
+      if (k >= 0 && k < tall) { const q = k / tall; if (!(q > 0.7 && bay(x, y) < (q - 0.7) * 3)) col = k < 1.2 ? '#c4ffdc' : q < 0.4 ? '#42d894' : q < 0.7 ? '#1d936e' : '#503daa'; }
+      if (ny >= 0.46) col = ny < 0.6 ? '#1a6a82' : ny < 0.78 ? '#12486a' : '#0f3a5c';
+      if (ny >= 0.5 && (dy % 3) === 0 && ax > 0.2 && ax < 0.45 + (dy % 2) * 0.2) col = '#46e0b8';
+      if (onCliff) col = rim ? '#6fc6d6' : '#060b1a';
+      put(x, y, col);
+    }
+    const star = mono || '#ffffff', sy = cy - Math.round(R * 0.56), arm = Math.max(3, Math.round(R * 0.27)), core = R > 14 ? 2 : 1;
+    for (let dy = -arm; dy <= arm; dy++) for (let dx = -arm; dx <= arm; dx++) if (dx === 0 || dy === 0 || Math.abs(dx) + Math.abs(dy) <= core) put(cx + dx, sy + dy, star);
+    const rows = R >= 17 ? MINI : TINY, w = Math.max(...rows.map((r) => r.length)), left = cx - ((w - 1) >> 1), bottom = cy + Math.round(R * 0.66);
+    rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = BC[row[i]]; if (col) put(left + i, bottom - rows.length + 1 + j, mono || col); } });
+  }
 
-  const M = 7, TW = LW + M * 2, TH = LH + M * 2;                 // the title canvas: the grid plus room for outline and glow
+  /* the spark: arms one pixel wide, a small solid heart */
+  const spark = (put, cx, cy, arm, core, inner, outer) => { for (let dy = -arm; dy <= arm; dy++) for (let dx = -arm; dx <= arm; dx++) if (dx === 0 || dy === 0 || Math.abs(dx) + Math.abs(dy) <= core) put(cx + dx, cy + dy, Math.abs(dx) + Math.abs(dy) <= core + 1 ? inner : outer); };
+
+  const M = 13, TW = LW + M * 2, TH = LH + M * 2;                 // the title canvas: the grid plus room for outline and glow
   /* the name's colours: on dark backgrounds (the site), on light ones, and in a single colour */
   const SCHEMES = {
-    light: { bands: ['#ffffff', '#eef6ff', '#d3e8ff', '#b9f0e4', '#86efc6'], hi: '#ffffff', shade: '#8fa6de', shade2: '#4fbfa4', outline: '#0a1136', shadow: '#040616', spark: ['#ffffff', '#c9ffe9'], games: ['#eef5ff', '#c4d6f2', '#8fa9d8', '#04071a'] },
-    dark: { bands: ['#2b3d7c', '#24346c', '#1d2c5c', '#17565c', '#0f7d64'], hi: '#46609f', shade: '#121d46', shade2: '#0a5546', outline: null, shadow: null, spark: ['#0f7d64', '#1aa683'], games: ['#2b3d7c', '#24346c', '#1d2c5c', null] },
+    light: { bands: ['#ffffff', '#eef6ff', '#d3e8ff', '#b9f0e4', '#86efc6'], hi: '#ffffff', shade: '#8fa6de', shade2: '#4fbfa4', outline: '#0a1136', shadow: '#040616', spark: ['#ffffff', '#c9ffe9'], games: ['#eef5ff', '#c4d6f2', '#8fa9d8', '#04071a'], drape: ['#c9ffe0', '#67f0ad', '#2ec48c', '#1a8a78', '#4d4fb0'] },
+    dark: { bands: ['#2b3d7c', '#24346c', '#1d2c5c', '#17565c', '#0f7d64'], hi: '#46609f', shade: '#121d46', shade2: '#0a5546', outline: null, shadow: null, spark: ['#0f7d64', '#1aa683'], games: ['#2b3d7c', '#24346c', '#1d2c5c', null], drape: ['#0f8a6c', '#27b48b', '#52caa6', '#8bdcc6', '#9c8ce6'], halo: '#f4f7fa' },
     monoLight: { bands: ['#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff'], hi: '#ffffff', shade: '#ffffff', shade2: '#ffffff', outline: null, shadow: null, spark: ['#ffffff', '#ffffff'], games: ['#ffffff', '#ffffff', '#ffffff', null], mono: '#ffffff' },
     monoDark: { bands: ['#0a1136', '#0a1136', '#0a1136', '#0a1136', '#0a1136'], hi: '#0a1136', shade: '#0a1136', shade2: '#0a1136', outline: null, shadow: null, spark: ['#0a1136', '#0a1136'], games: ['#0a1136', '#0a1136', '#0a1136', null], mono: '#0a1136' },
   };
@@ -94,63 +109,70 @@
     for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const w = WHEN[y * LW + x]; if (w && (!live || T >= w)) vis[(y + M) * TW + x + M] = 1; }
     const put = (x, y, c) => { if (x >= 0 && y >= 0 && x < TW && y < TH) d[y * TW + x] = c; };
     const at = (x, y) => (x >= 0 && y >= 0 && x < TW && y < TH ? vis[y * TW + x] : 0);
-    const O = S.outline && u32(S.outline), SH = S.shadow && u32(S.shadow), G1 = u32('#2a8f95'), G2 = u32('#1a4f74');
+    /* distance of every empty pixel from the letters (two sweeps), for the outline and the glow */
+    const far = new Uint8Array(TW * TH).fill(99);
+    for (let i = 0; i < vis.length; i++) if (vis[i]) far[i] = 0;
+    const relax = (x, y, dx, dy) => { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < TW && ny < TH) { const v = far[ny * TW + nx] + 1; if (v < far[y * TW + x]) far[y * TW + x] = v; } };
+    for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) { relax(x, y, -1, 0); relax(x, y, 0, -1); relax(x, y, -1, -1); relax(x, y, 1, -1); }
+    for (let y = TH - 1; y >= 0; y--) for (let x = TW - 1; x >= 0; x--) { relax(x, y, 1, 0); relax(x, y, 0, 1); relax(x, y, 1, 1); relax(x, y, -1, 1); }
+    const O = S.outline && u32(S.outline), SH = S.shadow && u32(S.shadow), HALO = S.halo && u32(S.halo), G1 = u32('#2a8f95'), G2 = u32('#1a4f74');
     for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
-      if (vis[y * TW + x]) continue;
-      let near = 9;
-      for (let r = 1; r <= 3 && near === 9; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.abs(dx) + Math.abs(dy) <= r + (r === 1 ? 1 : 0) && at(x + dx, y + dy)) near = r;
-      if (near === 1 && O) put(x, y, O);
-      else if (SH && (at(x - 1, y - 3) || at(x - 2, y - 3))) put(x, y, SH);
-      else if (opts.glow && near === 2 && bay(x, y) < 0.55) put(x, y, G1);
-      else if (opts.glow && near === 3 && bay(x, y) < 0.34) put(x, y, G2);
+      const i = y * TW + x; if (vis[i]) continue;
+      const near = far[i];
+      if (near <= 2 && O) d[i] = O;
+      else if (near <= 2 && HALO && opts.halo) d[i] = HALO;
+      else if (SH && (at(x - 2, y - 5) || at(x - 4, y - 5))) d[i] = SH;
+      else if (opts.glow && near <= 4 && bay(x, y) < 0.55) d[i] = G1;
+      else if (opts.glow && near <= 6 && bay(x, y) < 0.34) d[i] = G2;
     }
-    const BANDS = [9, 17, 24, 29, 99].map((row, i) => [row, u32(S.bands[i])]);
+    const BANDS = [19, 35, 49, 59, 99].map((row, k) => [row, u32(S.bands[k])]);
     const HI = u32(S.hi), SHADE = u32(S.shade), SHADE2 = u32(S.shade2), GL = u32('#c9ffe9');
     const shine = opts.shine;
     for (let y = M; y < M + LH; y++) for (let x = M; x < M + LW; x++) {
       if (!vis[y * TW + x]) continue;
       const gy = y - M; let k = 0; while (gy > BANDS[k][0]) k++;
       let c = BANDS[k][1];
-      if (k < 4 && gy === BANDS[k][0] && ((x + y) & 1)) c = BANDS[k + 1][1];
-      if (!at(x, y + 1) || !at(x + 1, y)) c = gy > 24 ? SHADE2 : SHADE;
-      if (!at(x, y - 1) || (!at(x - 1, y) && at(x + 1, y))) c = HI;
-      if (shine > 0 && shine < 1) { const p = (x - M) + gy * 0.6 - (-20 + shine * (LW + 60)); if (p > -7 && p < 0) c = p > -3 ? HI : GL; }
-      put(x, y, c);
+      if (k < 4 && gy > BANDS[k][0] - 2 && ((x + y) & 1)) c = BANDS[k + 1][1];
+      if (!at(x, y + 1) || !at(x, y + 2) || !at(x + 1, y) || !at(x + 2, y)) c = gy > 49 ? SHADE2 : SHADE;
+      if (!at(x, y - 1) || !at(x, y - 2) || ((!at(x - 1, y) || !at(x - 2, y)) && at(x + 2, y))) c = HI;
+      if (shine > 0 && shine < 1) { const p = (x - M) + gy * 0.6 - (-40 + shine * (LW + 120)); if (p > -14 && p < 0) c = p > -6 ? HI : GL; }
+      d[y * TW + x] = c;
     }
+    const putHex = (x, y, col) => put(x, y, u32(col));
     /* the window in the o, once the o is closed */
-    if (!live || T > GLYPH_END[2]) WIN.forEach((row, j) => { for (let i = 0; i < 10; i++) { const ins = INN[Math.min(j, 9 - j)]; if (i < ins || i > 9 - ins) continue; let ch = row[i]; if (ch === '.' && j > 1 && j < 8) ch = 'c'; if (S.mono) { if ('Wrhe'.includes(ch)) put(M + 28 + i, M + 15 + j, u32(S.mono)); } else put(M + 28 + i, M + 15 + j, u32(WINC[ch])); } });
+    if (!live || T > GLYPH_END[2]) paintWindow((x, y, col) => { if (!vis[y * TW + x]) putHex(x, y, col); }, M + 61, M + 40, 11, S.mono, 1.5);   // fills the whole hole of the o, never the letter
     /* the spark that dots the j */
-    if (!live || T > GLYPH_END[1]) {
-      const art = Math.floor(t * 2.2) % 4 === 0 ? STAR2 : STAR;
-      art.forEach((row, j) => { for (let i = 0; i < 9; i++) if (row[i] === '#') put(M + 14 + i, M - 1 + j, u32(S.spark[Math.abs(i - 4) + Math.abs(j - 4) < 2 ? 0 : 1])); });
-    }
+    if (!live || T > GLYPH_END[1]) spark(putHex, M + 32, M + 9, Math.floor(t * 2.2) % 4 === 0 ? 5 : 7, 3, S.spark[0], S.spark[1]);
     /* the pen of light */
     if (live && T > WRITE0 && T < WRITE1) {
       let p = null; for (const s of SAMPLES) if (s.t <= T && (!p || s.t > p.t)) p = s;
-      if (p) { const px = Math.round(p.x) + M, py = Math.round(p.y) + M; for (let i = -3; i <= 3; i++) { put(px + i, py, u32(Math.abs(i) < 2 ? '#ffffff' : '#7dffc9')); put(px, py + i, u32(Math.abs(i) < 2 ? '#ffffff' : '#7dffc9')); } put(px - 1, py - 1, u32('#c9ffe9')); put(px + 1, py + 1, u32('#c9ffe9')); put(px - 1, py + 1, u32('#c9ffe9')); put(px + 1, py - 1, u32('#c9ffe9')); }
+      if (p) spark(putHex, Math.round(p.x) + M, Math.round(p.y) + M, 8, 3, '#ffffff', '#7dffc9');
     }
   }
 
-  /* the small aurora curtain behind the name, rising as the letters are written */
-  const DW = LW + 16, DH = 40;
-  function paintDrape(img, t, T) {
+  /* the aurora curtain behind the name: it climbs and grows toward the right, rising as the letters are written */
+  const DW = LW + 32, DH = 80;
+  function paintDrape(img, t, T, scheme = 'light') {
     const d = new Uint32Array(img.data.buffer), live = T < 50, ph = t * 0.5; d.fill(0);
-    const C = [u32('#c9ffe0'), u32('#67f0ad'), u32('#2ec48c'), u32('#1a8a78'), u32('#4d4fb0'), u32('#7a5ed6')];
+    const palette = SCHEMES[scheme].drape; if (!palette) return;
+    const C = palette.map(u32);
     for (let x = 0; x < DW; x++) {
       const r = live ? smooth(0, 1, (T - (WRITE0 + (x / DW) * (WRITE1 - WRITE0))) / 0.7) : 1; if (r <= 0) continue;
-      const taper = smooth(0, 22, x) * smooth(DW - 1, DW - 23, x);
-      const base = Math.round(30 + 3.4 * Math.sin(x * 0.075 + 1 + ph * 0.4) + 1.6 * Math.sin(x * 0.19 + ph * 0.6));
-      const h = (13 + 9 * (0.5 + 0.5 * Math.sin(x * 0.055 + ph * 0.3))) * taper * r, ray = 0.5 + 0.5 * Math.sin(x * 1.05 + 2 * Math.sin(x * 0.13 + ph));
+      const u0 = x / DW, taper = smooth(30, 84, x) * smooth(DW - 1, DW - 30, x);
+      const base = Math.round(60 - 13 * (u0 - 0.5) + 6 * Math.sin(x * 0.034 + 1 + ph * 0.4) + 3 * Math.sin(x * 0.091 + ph * 0.6));
+      const h = (19 + 25 * smooth(0.2, 0.86, u0) + 7 * Math.sin(x * 0.047 + 2 + ph * 0.3)) * taper * r;
+      const ray = 0.5 + 0.5 * Math.sin(x * 0.55 + 2.2 * Math.sin(x * 0.063 + ph));
       for (let k = 0; k < h; k++) {
         const y = base - k; if (y < 0) break;
         const u = k / h, fade = u * u * u * (1.25 - ray * 0.4); if (bay(x, y) < fade) continue;
-        d[y * DW + x] = u < 0.38 ? C[ray > 0.4 ? 1 : 2] : u < 0.66 ? C[ray > 0.5 ? 2 : 3] : u < 0.84 ? C[3] : C[4];
+        d[y * DW + x] = u < 0.34 ? C[ray > 0.4 ? 1 : 2] : u < 0.62 ? C[ray > 0.5 ? 2 : 3] : u < 0.82 ? C[3] : C[4];
       }
-      if (taper > 0.04 && base < DH - 1) { d[base * DW + x] = taper > 0.35 || ((x & 1) === 0) ? C[0] : C[2]; if (bay(x, base + 1) < 0.5 * taper) d[(base + 1) * DW + x] = C[3]; }
+      if (taper > 0.04) for (let k = 0; k < 2; k++) { const y = base + k; if (y >= 0 && y < DH && (taper > 0.35 || ((x + k) & 1) === 0)) d[y * DW + x] = k ? C[1] : C[0]; }
+      if (base + 2 < DH && bay(x, base + 2) < 0.5 * taper) d[(base + 2) * DW + x] = C[3];
     }
   }
 
-  /* GAMES: 7×9 capitals with 2 px strokes */
+  /* GAMES: the 7×9 capitals doubled, with their staircases smoothed (EPX), so they match the finer grid */
   const CAPS = {
     G: ['.#####.', '##...##', '##.....', '##.....', '##.####', '##...##', '##...##', '##...##', '.#####.'],
     A: ['..###..', '.##.##.', '##...##', '##...##', '#######', '##...##', '##...##', '##...##', '##...##'],
@@ -158,18 +180,28 @@
     E: ['#######', '##.....', '##.....', '##.....', '######.', '##.....', '##.....', '##.....', '#######'],
     S: ['.#####.', '##...##', '##.....', '##.....', '.#####.', '.....##', '.....##', '##...##', '.#####.'],
   };
-  const GW = 5 * 7 + 4 * 7 + 2, GH = 12;
+  const CAPS2 = Object.fromEntries(Object.entries(CAPS).map(([ch, rows]) => {
+    const at = (x, y) => (y >= 0 && y < 9 && x >= 0 && x < 7 && rows[y][x] === '#' ? 1 : 0), out = Array.from({ length: 18 }, () => new Uint8Array(14));
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 7; x++) {
+      const p = at(x, y), a = at(x, y - 1), b = at(x + 1, y), c = at(x - 1, y), e = at(x, y + 1);
+      out[2 * y][2 * x] = c === a && c !== e && a !== b ? a : p; out[2 * y][2 * x + 1] = a === b && a !== c && b !== e ? b : p;
+      out[2 * y + 1][2 * x] = e === c && e !== b && c !== a ? c : p; out[2 * y + 1][2 * x + 1] = b === e && b !== a && e !== c ? e : p;
+    }
+    return [ch, out];
+  }));
+  const GW = 4 * 28 + 14 + 6, GH = 24;
   const gamesCanvas = (scheme = 'light', outline = false) => {
     const [c, g] = mk(GW, GH), [top, mid, low, shadow] = SCHEMES[scheme].games;
-    if (outline) { g.fillStyle = '#0a1136'; ['G', 'A', 'M', 'E', 'S'].forEach((ch, n) => CAPS[ch].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === '#') g.fillRect(n * 14 + i, j, 3, 3); })); }          // in the scene: a dark rim, so it reads when a boat passes behind
-    ['G', 'A', 'M', 'E', 'S'].forEach((ch, n) => CAPS[ch].forEach((row, j) => { for (let i = 0; i < 7; i++) if (row[i] === '#') { const x = 1 + n * 14 + i; if (shadow) { g.fillStyle = shadow; g.fillRect(x + 1, j + 2, 1, 1); } g.fillStyle = j < 4 ? top : j < 7 ? mid : low; g.fillRect(x, j + 1, 1, 1); } }));
+    const each = (f) => ['G', 'A', 'M', 'E', 'S'].forEach((ch, n) => CAPS2[ch].forEach((row, j) => { for (let i = 0; i < 14; i++) if (row[i]) f(3 + n * 28 + i, j + 2, j); }));
+    if (outline) { g.fillStyle = '#0a1136'; each((x, y) => g.fillRect(x - 2, y - 2, 5, 5)); }          // in the scene: a dark rim, so it reads when a boat passes behind
+    if (shadow) { g.fillStyle = shadow; each((x, y) => g.fillRect(x + 2, y + 2, 1, 1)); }
+    each((x, y, j) => { g.fillStyle = j < 8 ? top : j < 14 ? mid : low; g.fillRect(x, y, 1, 1); });
     return c;
   };
   const gamesC = gamesCanvas('light', true);
 
   /* ═════════ sprites ═════════ */
   const sprite = (rows, colors) => { const w = Math.max(...rows.map((r) => r.length)), [c, x] = mk(w, rows.length); rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = colors[row[i]]; if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } }); return c; };
-  const BC = { o: '#0b0a14', h: '#4a2616', H: '#8a4c26', L: '#b8733a', s: '#d23f36', S: '#97282b', w: '#f2ead6', W: '#c9bfa8', m: '#3a2416', y: '#f0c04e', b: '#4a7ed0', g: '#5fc98a', c: '#e9eef6', C: '#a9b8cc', Y: '#ffd37a', R: '#c64238', r: '#8a2a2c', u: '#2f64a8', U: '#1d3f6e', k: '#16202f' };
   const BOATS = [
     sprite([                                                                  // a drakkar: striped red sail, shields, dragon head
       '................m.................',
@@ -263,14 +295,14 @@
   function create(canvas, { fjord = 0, seed = 11, blend = null, fleet = null } = {}) {
     const ix = ((fjord % Art.FJORDS.length) + Art.FJORDS.length) % Art.FJORDS.length, F = Art.FJORDS[ix];
     const out = canvas.getContext('2d', { alpha: false });
-    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0, falls = [];
+    let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, lp = 1, nameW = 124, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0, falls = [];
     const [titleC, titleX] = mk(TW, TH), titleImg = titleX.createImageData(TW, TH), [drapeC, drapeX] = mk(DW, DH), drapeImg = drapeX.createImageData(DW, DH);
     let titleKey = '';
     const PAD = 16;
 
     /* where the water comes down: beside the name, never on top of each other */
     function planFalls() {
-      const edgeL = Math.floor((W - LW) / 2) - 8, edgeR = Math.floor((W + LW) / 2) + 8, out = [];
+      const edgeL = Math.floor((W - nameW) / 2) - 8, edgeR = Math.floor((W + nameW) / 2) + 8, out = [];
       for (const [u, wide] of FALLS[F.name] || []) {
         const w = W < 240 ? Math.min(wide, 4) : wide;                              // on a narrow screen, slimmer, so the spray stays off the name
         const x = u < 0.5 ? Math.min(Math.round(u * W), edgeL) : Math.max(Math.round(u * W), edgeR);
@@ -356,7 +388,7 @@
       for (let i = 0; i < 6; i++) rnd();
       const built = [];
       [[-1, nl], [1, nr]].forEach(([side, count]) => {
-        const edge = side < 0 ? Math.floor((W - LW) / 2) - 5 : Math.floor((W + LW) / 2) + 5, room = side < 0 ? edge - 1 : W - 1 - edge;
+        const edge = side < 0 ? Math.floor((W - nameW) / 2) - 5 : Math.floor((W + nameW) / 2) + 5, room = side < 0 ? edge - 1 : W - 1 - edge;
         const list = Array.from({ length: count }, () => HOUSES[Math.floor(rnd() * HOUSES.length)]);
         if (tall && count > 0 && count >= Math.max(nl, nr)) list.splice(Math.floor(rnd() * (list.length + 1)), 0, TALL);
         const sheds = side < 0 ? Math.ceil(boathouses / 2) : Math.floor(boathouses / 2);
@@ -430,6 +462,8 @@
       ds = Math.max(1, Math.floor(Math.min(devW / (portrait ? 188 : 320), devH / (portrait ? 320 : 180))));
       while (ds > 1 && devW / ds < 150) ds--;
       if (forced) ds = forced;
+      lp = Math.max(1, Math.round(ds / 2)); while (lp > 1 && LW * lp > devW * 0.92) lp--;      // one logo pixel, in screen pixels
+      nameW = Math.ceil((LW * lp) / ds);                                                  // the name's width in scene pixels
       W = Math.ceil(devW / ds); H = Math.ceil(devH / ds); yH = Math.round(H * (portrait ? 0.76 : 0.72));
       canvas.width = W * ds; canvas.height = H * ds; canvas.style.width = (W * ds) / dpr + 'px'; canvas.style.height = (H * ds) / dpr + 'px';
       out.imageSmoothingEnabled = false;
@@ -571,23 +605,23 @@
       water(t, amp, devOff); out.drawImage(waterC, 0, yH * ds, W * ds, (H - yH) * ds);
       if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
 
-      const left = Math.floor((W - LW) / 2), top = yH - 31;                       // the baseline of the name rests on the waterline
+      const left = Math.round((W * ds - LW * lp) / 2), top = (yH - 1) * ds - 60 * lp;   // screen pixels; the baseline (row 60) rests on the waterline
       paintDrape(drapeImg, t, T); drapeX.putImageData(drapeImg, 0, 0);
       const shine = intro == null ? ((t * 0.12) % 4 < 1 ? (t * 0.12) % 4 : -1) : (T > 4.4 && T < 5.4 ? T - 4.4 : -1);
       const key = live || (shine > 0 && shine < 1) ? '' : 'still' + (Math.floor(t * 2.2) % 4 === 0);
       if (!key || key !== titleKey) { titleKey = key; titleImg.data.fill(0); paintTitle(titleImg, t, T, { glow: true, shine }); titleX.putImageData(titleImg, 0, 0); }
-      const dx = (left - 8) * ds, dy = (top - 20) * ds;
-      out.drawImage(drapeC, dx, dy, DW * ds, DH * ds);
+      out.drawImage(drapeC, left - 16 * lp, top - 40 * lp, DW * lp, DH * lp);
       const refl = intro == null ? 1 : smooth(1.8, 3.4, T);
-      for (let row = 0; row < 12 && refl > 0; row++) {                            // the name in the water
-        const src = M + 29 - row, off = Math.round(Math.sin(row * 1.1 + t * 2.4) * (0.4 + row / 12));
-        out.globalAlpha = 0.26 * (1 - row / 12) * refl; out.drawImage(titleC, 0, src, TW, 1, (left - M + off) * ds, (yH + 9 + row) * ds, TW * ds, ds);
+      for (let row = 0; row < 12 && refl > 0; row++) {                            // the name in the water, in rows one scene pixel tall
+        const src = M + 60 - Math.round((row * ds) / lp), off = Math.round(Math.sin(row * 1.1 + t * 2.4) * (0.4 + row / 12));
+        if (src < 0) break;
+        out.globalAlpha = 0.26 * (1 - row / 12) * refl; out.drawImage(titleC, 0, src, TW, 1, left - M * lp + off * ds, (yH + 9 + row) * ds, TW * lp, ds);
       }
       out.globalAlpha = 1;
-      if (o.boats) boats(t, devOff[3]);                                 // order on the water: the name's reflection, then the boats, then the name and GAMES on top
-      out.drawImage(titleC, (left - M) * ds, (top - M) * ds, TW * ds, TH * ds);
+      if (o.boats) boats(t, devOff[3]);                      // order on the water: the name's reflection, then the boats, then the name and GAMES on top
+      out.drawImage(titleC, left - M * lp, top - M * lp, TW * lp, TH * lp);
       const gk = intro == null ? 1 : smooth(3.2, 4.0, T);
-      if (gk > 0 && o.games !== false) { const shown = Math.round(GW * gk); out.drawImage(gamesC, 0, 0, shown, GH, Math.floor((W - GW) / 2) * ds, (yH + 20) * ds, shown * ds, GH * ds); }
+      if (gk > 0 && o.games !== false) { const shown = Math.round(GW * gk); out.drawImage(gamesC, 0, 0, shown, GH, Math.round((W * ds - GW * lp) / 2), (yH + 20) * ds, shown * lp, GH * lp); }
     }
 
     return {
@@ -597,55 +631,39 @@
     };
   }
 
-  /* the page's own small logos */
-  function logo() {
-    const img = new ImageData(TW, TH); paintTitle(img, 0.2, 99, { glow: false, shine: -1 });
-    const [c, x] = mk(TW, TH); x.putImageData(img, 0, 0);
-    const [o, ox] = mk(LW + 6, LH + 6); ox.drawImage(c, M - 3, M - 3, LW + 6, LH + 6, 0, 0, LW + 6, LH + 6); return o;
-  }
-  function mark() {
-    const img = new ImageData(TW, TH); paintTitle(img, 0.2, 99, { glow: false, shine: -1 });
-    const [c, x] = mk(TW, TH); x.putImageData(img, 0, 0);
-    const [o, ox] = mk(24, 24); ox.drawImage(c, M + 21, M + 8, 24, 24, 0, 0, 24, 24); return o;
-  }
-
-  /* the name alone (wordmark), or with the aurora behind it and GAMES under it (lockup), cropped to its own pixels */
-  function wordmark(scheme = 'light', { drape = false, games = false } = {}) {
-    const [c, g] = mk(LW + 32, LH + 64), ox = 16, oy = 24;
-    if (drape) { const [dc, dg] = mk(DW, DH), img = dg.createImageData(DW, DH); paintDrape(img, 0, 99); dg.putImageData(img, 0, 0); g.drawImage(dc, ox - 8, oy - 20); }
-    const [tc, tg] = mk(TW, TH), img = tg.createImageData(TW, TH); paintTitle(img, 0.2, 99, { glow: false, shine: -1, scheme }); tg.putImageData(img, 0, 0); g.drawImage(tc, ox - M, oy - M);
-    if (games) g.drawImage(gamesCanvas(scheme), ox + Math.floor((LW - GW) / 2), oy + 45);
-    return crop(c, 3);
-  }
+  /* ═════════ the logo on its own: for the page, the press kit and the icons ═════════ */
+  const titleCanvas = (scheme, halo = false) => { const [c, g] = mk(TW, TH), img = g.createImageData(TW, TH); paintTitle(img, 0.2, 99, { glow: false, shine: -1, scheme, halo }); g.putImageData(img, 0, 0); return c; };
   function crop(c, pad) {
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
     for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const [o, g] = mk(x1 - x0 + 1 + pad * 2, y1 - y0 + 1 + pad * 2); g.drawImage(c, x0 - pad, y0 - pad, o.width, o.height, 0, 0, o.width, o.height); return o;
   }
-  /* the emblem: the window of the "o" at 48×48, mirrored left and right, with room for a proper little drakkar */
-  const MINI = ['.........m.........', '.....mmmmmmmmm.....', '.....sswwsswws.....', '.....sswwsswws.....', '.....sswwsswws.....', '.....SSwwSSwwS.....', '.........m......HH.', '.H.......m.....HyHL', '.HH......m.....HH..', '..HLLLLLLLLLLLLH...', '..HHyyHbbHyyHbbH...', '...hhhhhhhhhhhh....'];
+  /* the name alone (wordmark), or with the aurora behind it and GAMES under it (lockup), cropped to its own pixels */
+  function wordmark(scheme = 'light', { drape = false, games = false } = {}) {
+    const [c, g] = mk(DW + 24, LH + 150), ox = 28, oy = 56;
+    if (drape) { const [dc, dg] = mk(DW, DH), img = dg.createImageData(DW, DH); paintDrape(img, 0, 99, scheme); dg.putImageData(img, 0, 0); g.drawImage(dc, ox - 16, oy - 40); }
+    g.drawImage(titleCanvas(scheme, drape), ox - M, oy - M);                   // on light backgrounds a pale rim keeps the letters off the aurora
+    if (games) g.drawImage(gamesCanvas(scheme), ox + Math.floor((LW - GW) / 2), oy + 88);
+    return crop(c, 6);
+  }
+  const logo = () => crop(titleCanvas('light'), 2);
+  /* the emblem, 49×49: the ring of the o around the window, drawn large */
   function emblem(scheme = 'light') {
-    const mono = SCHEMES[scheme].mono, [c, g] = mk(48, 48);
+    const mono = SCHEMES[scheme].mono, [c, g] = mk(49, 49);
     const put = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
-      const d = Math.hypot(x - 23.5, y - 23.5); if (d > 23.9) continue;
-      if (d > 22.7) { put(x, y, mono || '#0a1136'); continue; }
-      if (d > 19.6) { put(x, y, mono || (x + y > 56 ? (y > 34 ? '#4fbfa4' : '#8fa6de') : y < 17 ? '#ffffff' : y < 31 ? '#eef6ff' : y < 39 ? '#b9f0e4' : '#86efc6')); continue; }
-      const m = Math.min(x, 47 - x), cliff = 14 + Math.max(0, m - 5) * 1.9 + (m % 3 === 0 ? 1 : 0), onCliff = m <= 15 && y >= cliff && y < 33;
-      if (mono) { if ((onCliff && y < cliff + 1.9) || (y === 34 && m > 8)) put(x, y, mono); continue; }
-      let col = y < 12 ? '#1e1f5c' : y < 17 ? '#2a2a86' : y < 24 ? '#1d4a8e' : '#1f6a86';
-      const hem = Math.round(23 + 2 * Math.sin(Math.abs(x - 23.5) * 0.36)), k = hem - y;
-      if (k >= 0 && k < 9 && !(k > 5 && bay(x, y) < (k - 5) / 4)) col = k === 0 ? '#c4ffdc' : k < 3 ? '#42d894' : k < 6 ? '#1d936e' : '#503daa';
-      if (y >= 33) col = y < 37 ? '#1a6a82' : y < 40 ? '#12486a' : '#0f3a5c';
-      if (y >= 33 && (y % 3 === 0) && m > 12 && m < 19 + (y % 2) * 3) col = '#46e0b8';
-      if (onCliff) col = y < cliff + 1 ? '#6fc6d6' : '#060b1a';
-      put(x, y, col);
+    for (let y = 0; y < 49; y++) for (let x = 0; x < 49; x++) {
+      const d = Math.hypot(x - 24, y - 24); if (d > 24.4) continue;
+      if (d > 23.2) put(x, y, mono || '#0a1136');
+      else if (d > 20.4) put(x, y, mono || (x + y > 58 ? (y > 35 ? '#4fbfa4' : '#8fa6de') : y < 17 ? '#ffffff' : y < 31 ? '#eef6ff' : y < 40 ? '#b9f0e4' : '#86efc6'));
     }
-    const star = mono || '#ffffff';
-    for (let y = 5; y <= 15; y++) { put(23, y, star); put(24, y, star); }
-    for (let x = 19; x <= 28; x++) put(x, 10, star);
-    for (let x = 21; x <= 26; x++) { put(x, 9, star); put(x, 11, star); }
-    const boat = sprite(MINI, mono ? Object.fromEntries(Object.keys(BC).map((k) => [k, mono])) : BC); g.drawImage(boat, 14, 25);
+    paintWindow(put, 24, 24, 20, mono);
+    return c;
+  }
+  /* a smaller, simpler emblem for browser tabs */
+  function mark() {
+    const [c, g] = mk(25, 25), put = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
+    for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) { const d = Math.hypot(x - 12, y - 12); if (d <= 12.4 && d > 9.4) put(x, y, y < 9 ? '#ffffff' : y < 16 ? '#eef6ff' : '#9ff0cf'); }
+    paintWindow(put, 12, 12, 9, null);
     return c;
   }
 

@@ -83,7 +83,7 @@ $$('.reveal').forEach((el) => io.observe(el));
 
   /* the small logos in the page follow the look (the page itself ships with the pixel ones) */
   const brandImg = $('.brand img'), footImg = $('.foot-brand img'), icon = $('link[rel="icon"]');
-  const LOGOS = { pixel: ['assets/pixel/logo.png', 'assets/pixel/mark.png', 'assets/pixel/mark.png'], other: ['assets/logo/wordmark-plain-light.svg', 'assets/logo/mark.svg', 'favicon.svg'] };
+  const LOGOS = { pixel: ['assets/pixel/logo.png', 'assets/pixel/mark.png', 'assets/pixel/icon.png'], other: ['assets/logo/wordmark-plain-light.svg', 'assets/logo/mark.svg', 'favicon.svg'] };
   const restyleLogos = (name) => {
     const set = LOGOS[name === 'pixel' ? 'pixel' : 'other'];
     [brandImg, footImg].forEach((img, i) => { if (!img) return; if (img.getAttribute('src') !== set[i]) img.src = set[i]; img.classList.toggle('px', name === 'pixel'); });

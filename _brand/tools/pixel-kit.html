@@ -34,9 +34,9 @@ function scene(w, h, forced, t = 20, fjord = 9) { const c = document.createEleme
 async function stills() {
   const P = FjordlysPixel;
   const logos = {
-    'lockup-light': P.wordmark('light', { drape: true, games: true }), 'lockup-dark': P.wordmark('dark', { games: true }),
+    'lockup-light': P.wordmark('light', { drape: true, games: true }), 'lockup-dark': P.wordmark('dark', { drape: true, games: true }),
     'lockup-mono-light': P.wordmark('monoLight', { games: true }), 'lockup-mono-dark': P.wordmark('monoDark', { games: true }),
-    'wordmark-light': P.wordmark('light', { drape: true }), 'wordmark-dark': P.wordmark('dark'),
+    'wordmark-light': P.wordmark('light', { drape: true }), 'wordmark-dark': P.wordmark('dark', { drape: true }),
     'wordmark-plain-light': P.wordmark('light'), 'wordmark-plain-dark': P.wordmark('dark'),
     'wordmark-mono-light': P.wordmark('monoLight'), 'wordmark-mono-dark': P.wordmark('monoDark'),
     'mark': P.emblem('light'), 'mark-mono-light': P.emblem('monoLight'), 'mark-mono-dark': P.emblem('monoDark'), 'icon-simple': P.mark(),
@@ -52,6 +52,10 @@ async function stills() {
   await send('social__banner-youtube-2560x1440.png', await png(scene(2560, 1440, 8)));
   await send('social__wallpaper-1920x1080.png', await png(scene(1920, 1080, 6)));
   await send('assets__og.png', await png(scene(1200, 630, 3)));
+  await send('assets__logo.png', await png(P.logo()));
+  await send('assets__mark.png', await png(P.emblem('light')));
+  await send('assets__icon.png', await png(fitted(P.mark(), 100, 100)));
+  await send('assets__apple-touch.png', await png(fitted(P.emblem('light'), 180, 180, '#070b20', 12)));
 }
 
 /* the 6-second boot splash, 60 frames a second */
