@@ -1,5 +1,6 @@
 /* Shared bits for the inner pages (games, press kit, privacy): contact email, year, optional legal line, optional sections, chosen look. */
 import { CONFIG } from './config.js';
+import './analytics.js';
 document.querySelectorAll('[data-email]').forEach((a) => { a.textContent = CONFIG.email; a.href = 'mailto:' + CONFIG.email; });
 document.querySelectorAll('[data-year]').forEach((s) => { s.textContent = new Date().getFullYear(); });
 document.querySelectorAll('[data-legal]').forEach((s) => { s.textContent = CONFIG.legal ? ' ' + CONFIG.legal : ''; });

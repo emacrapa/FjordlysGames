@@ -1,18 +1,11 @@
 /* Fjordlys Games — site behaviour. Settings live in config.js. */
 import { CONFIG } from './config.js';
 import { GAMES } from './games.js';
+import './analytics.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ── analytics: GoatCounter is cookie-free; only loaded when a code is set ── */
-if (CONFIG.goatcounter) {
-  const s = document.createElement('script');
-  s.async = true; s.src = '//gc.zgo.at/count.js';
-  s.dataset.goatcounter = `https://${CONFIG.goatcounter}.goatcounter.com/count`;
-  document.head.append(s);
-}
 
 /* ── contact, social links, footer ── */
 const mail = $('#mail'); mail.textContent = CONFIG.email; mail.href = 'mailto:' + CONFIG.email;
