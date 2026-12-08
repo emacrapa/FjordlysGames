@@ -107,7 +107,9 @@
     const blur = (r) => { const o = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { let s = 0; for (let j = i - r; j <= i + r; j++) s += base[Math.min(N, Math.max(0, j))]; o[i] = s / (2 * r + 1); } return o; };
     const soft = [null, blur(34), blur(18), base];
     const summits = (li) => { const r = rng(seed * 131 + li * 7919 + fjordIx * 31 + 5), o = []; for (let s = 0; s < 2; s++) { const cnt = 1 + (r() < 0.55 ? 1 : 0); for (let q = 0; q < cnt; q++) o.push({ c: s ? 0.6 + r() * 0.36 : 0.04 + r() * 0.36, w: 0.022 + r() * 0.04, a: 0.06 + r() * 0.1 }); } return o; };
-    const SH = [0, 0.04, -0.03, 0], sm = [null, summits(1), summits(2), null];
+    const sm = [null, summits(1), summits(2), null];
+    /* the far headland reaches further into the water than the walls in front of it, on BOTH sides (a one-way shift would hide one of them) */
+    const shift = (li, u) => (li === 1 ? (u < 0.5 ? -0.042 : 0.036) : 0);
     return [0, 1, 2, 3].map((li) => {
       const n = noise1(seed * 31 + li * 977), width = W + M * 2, ridge = new Float32Array(width); let minY = yH;
       for (let x = 0; x < width; x++) {
@@ -115,7 +117,7 @@
         if (li === 0) {                                  // the far end of the fjord: low pale mountains, plus a glacier dome if there is one
           h = 0.012 + 0.03 * (0.5 * n(u * 7 + 3) + 0.5 * n(u * 19 + 1)) + (F.dome ? F.dome.h * Math.exp(-Math.pow((u - F.dome.x) / F.dome.w, 2)) * (0.85 + 0.15 * n(u * 30)) : 0);
         } else {
-          const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5 + SH[li]) / K[li]));
+          const src = Math.min(1, Math.max(0, 0.5 + (u - 0.5 + shift(li, u)) / K[li]));
           if (li === 3) h = prof(src);
           else {
             const fi = src * N, i0 = Math.min(N - 1, fi | 0), e = soft[li][i0] + (soft[li][i0 + 1] - soft[li][i0]) * (fi - i0);
