@@ -84,7 +84,9 @@
   const MID = ['.......m.......', '..mmmmmmmmmmm..', '...sswwswwss...', '...sswwswwss...', '...sswwswwss...', '...SSwwSwwSS...', '.......m....HH.', '.H.....m...HyHL', '.HHLLLLLLLLHH..', '..HyyHbbHyyHb..', '...hhhhhhhhh...'];
   const TINY = ['.....m.....', '.mmmmmmmmm.', '..swswsws..', '..swswsws..', '..SwSwSwS..', '.....m...H.', 'H....m..HyH', 'HLLLLLLLLH.', '.hybhybhh..'];
   /* sky, an aurora that sweeps up to one side, a star, two cliffs, water, a drakkar. R = radius (2R+1 pixels across); mono = one colour */
+  const mix = (a, b, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.substr(i, 2), 16) * (1 - k) + parseInt(b.substr(i, 2), 16) * k).toString(16).padStart(2, '0')).join('');
   function paintWindow(put, cx, cy, R, mono) {
+    const N = 2 * R + 1, grid = new Array(N * N);
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
       if (dx * dx + dy * dy > (R + 0.4) * (R + 0.4)) continue;
       const nx = dx / R, ny = dy / R, ax = Math.abs(nx), x = cx + dx, y = cy + dy;
@@ -97,10 +99,17 @@
       if (ny >= 0.46) col = ny < 0.6 ? '#1a6a82' : ny < 0.78 ? '#12486a' : '#0f3a5c';
       if (ny >= 0.5 && (dy % 3) === 0 && ax > 0.2 && ax < 0.45 + (dy % 2) * 0.2) col = '#46e0b8';
       if (onCliff) col = rim ? '#6fc6d6' : '#060b1a';
-      put(x, y, col);
+      grid[(dy + R) * N + dx + R] = col; put(x, y, col);
     }
-    const star = mono || '#ffffff', sy = cy - Math.round(R * 0.56), arm = Math.max(3, Math.round(R * 0.27)), core = R > 14 ? 2 : 1;
-    for (let dy = -arm; dy <= arm; dy++) for (let dx = -arm; dx <= arm; dx++) if (dx === 0 || dy === 0 || Math.abs(dx) + Math.abs(dy) <= core) put(cx + dx, sy + dy, star);
+    /* the star: a four-pointed sparkle with a bright heart, arms that thin to one pixel at the tips (a cross would have equal arms), and a soft glow of its own */
+    const sy = -Math.round(R * 0.56), L = Math.max(5, Math.round(R * 0.42)), sL = Math.sqrt(L);
+    for (let oy = -2 * L; oy <= 2 * L; oy++) for (let ox = -2 * L; ox <= 2 * L; ox++) {
+      const dx = ox, dy = sy + oy; if (dx * dx + dy * dy > (R + 0.4) * (R + 0.4)) continue;
+      const base = grid[(dy + R) * N + dx + R]; if (!base && !mono) continue;
+      const m = Math.sqrt(Math.abs(ox)) + Math.sqrt(Math.abs(oy)), x = cx + dx, y = cy + dy;
+      if (m <= sL + 0.05) put(x, y, mono || (Math.abs(ox) + Math.abs(oy) <= 1 ? '#ffffff' : m <= 0.62 * sL ? '#f2fffc' : m <= 0.86 * sL ? '#c4fff0' : '#8fe9ee'));
+      else if (!mono && m <= 1.55 * sL) { const p = 1 - (m - sL) / (0.55 * sL); if (bay(x, y) < 0.6 * p) put(x, y, mix(base, '#9defff', 0.55)); }
+    }
     const rows = R >= 18 ? MINI : R >= 14 ? MID : TINY, w = Math.max(...rows.map((r) => r.length)), left = cx - ((w - 1) >> 1), bottom = cy + Math.round(R * 0.66);
     rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const col = BC[row[i]]; if (col) put(left + i, bottom - rows.length + 1 + j, mono || col); } });
   }
@@ -531,28 +540,30 @@
       if (fleet == null) {
         const SLOT = 24, list = [];
         for (let k = Math.floor(t / SLOT) - 3; k <= Math.floor(t / SLOT); k++) {
-          const r = Art.rng(k * 977 + 13), spawn = k * SLOT + r() * 16, type = (r() * 3) | 0, dir = r() < 0.5 ? 1 : -1, dur = 52 + r() * 34, y0 = r(), ok = r() < 0.8;
-          if (ok) list.push({ k, spawn, type, dir, dur, y0 });
+          const r = Art.rng(k * 977 + 13), spawn = k * SLOT + r() * 16, type = (r() * 3) | 0, dir = r() < 0.5 ? 1 : -1, dur = 52 + r() * 34; r(); const ok = r() < 0.8;
+          if (ok) list.push({ k, spawn, type, dir, dur, y0: (((k % 4) + 4) % 4) / 3 });                    // four lanes, taken in turn: a lane is free again after 96 s, longer than any crossing
         }
         return list;
       }
       let id = 0;
-      const boat = (type, dir, dur, spawn) => ({ k: ++id + Math.floor(spawn), type, dir, dur, spawn, y0: dice() });
+      const boat = (type, dir, dur, spawn, lane) => ({ k: ++id + Math.floor(spawn), type, dir, dur, spawn, y0: lane / 2, lane });
       if (!sails) {
         dice = Art.rng((Math.imul(fleet >>> 0, 2654435761) ^ 0x5bd1e995) >>> 0); for (let i = 0; i < 8; i++) dice();
-        const kinds = [0, 1, 2]; for (let i = 2; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+        const kinds = [0, 1, 2], lanes = [0, 1, 2]; for (const a of [kinds, lanes]) for (let i = 2; i > 0; i--) { const j = Math.floor(dice() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
         const q = dice(), n = q < 0.18 ? 1 : q < 0.82 ? 2 : 3, side = dice() < 0.5;
         sails = [];
         for (let i = 0; i < n; i++) {                                          // already out: spread across the water, not on top of each other
           const at = n === 1 ? 0.1 + dice() * 0.8 : n === 2 ? (i === (side ? 0 : 1) ? 0.08 : 0.64) + dice() * 0.28 : [0.06, 0.4, 0.74][i] + dice() * 0.2;
           const dir = dice() < 0.5 ? 1 : -1, dur = 52 + dice() * 34;
-          sails.push(boat(kinds[i], dir, dur, OPEN - (dir > 0 ? at : 1 - at) * dur));
+          sails.push(boat(kinds[i], dir, dur, OPEN - (dir > 0 ? at : 1 - at) * dur, lanes[i]));
         }
         lastType = kinds[n - 1]; nextAt = OPEN + 7 + dice() * 18;
       }
-      while (nextAt <= t) {                                                    // new arrivals, never the same kind twice in a row
+      while (nextAt <= t) {                                                    // new arrivals: never the same kind twice in a row, and always on a strip of water nobody else is using
+        const busy = new Set(sails.filter((b) => b.spawn + b.dur > nextAt).map((b) => b.lane)), free = [0, 1, 2].filter((l) => !busy.has(l));
+        if (!free.length) { nextAt += 3; continue; }                           // all three strips taken: wait until one empties
         lastType = (lastType + 1 + Math.floor(dice() * 2)) % 3;
-        sails.push(boat(lastType, dice() < 0.5 ? 1 : -1, 52 + dice() * 34, nextAt));
+        sails.push(boat(lastType, dice() < 0.5 ? 1 : -1, 52 + dice() * 34, nextAt, free[Math.floor(dice() * free.length)]));
         nextAt += 16 + dice() * 24;
       }
       sails = sails.filter((b) => t - b.spawn <= b.dur);
@@ -564,8 +575,9 @@
       for (const { k, spawn, type, dir, dur, y0 } of [...traffic(t)].sort((a, b) => a.y0 - b.y0)) {       // the nearer ones are drawn last
         const u = (t - spawn) / dur; if (u < 0 || u > 1) continue;
         const spr = BOATS[type], x = (dir > 0 ? -spr.width + u * (W + spr.width * 2) - spr.width / 2 : W + spr.width / 2 - u * (W + spr.width * 2)), bob = Math.sin(t * 1.7 + k) > 0.3 ? 1 : 0;
-        const base = yH + Math.round(rh * (fadeC ? 0.46 + 0.18 * y0 : 0.52 + 0.3 * y0)) + bob;
-        out.save(); out.translate(Math.round(x * ds) + Math.round(shift * (1.15 + 0.35 * y0)), base * ds);      // closer than the shore, so they slide a bit more (the nearest lane most) if (dir < 0) out.scale(-1, 1);
+        const base = yH + Math.round(rh * (fadeC ? 0.38 + 0.26 * y0 : 0.5 + 0.3 * y0)) + bob;
+        out.save(); out.translate(Math.round(x * ds) + Math.round(shift * (1.15 + 0.35 * y0)), base * ds);      // closer than the shore, so they slide a bit more (the nearest lane most)
+        if (dir < 0) out.scale(-1, 1);                                                                      // the boats are drawn facing right: sailing left they are mirrored, wake included
         const w = spr.width * ds, h = spr.height * ds;
         for (let row = 0; row < Math.min(spr.height, 14, fadeC ? H - base - 8 : 99); row++) {                                    // its reflection, broken into wavering rows
           out.globalAlpha = 0.34 * (1 - row / 15);
@@ -637,7 +649,7 @@
     }
 
     return {
-      kind: 'pixel', fjordName: F.name, fit, render,
+      kind: 'pixel', fjordName: F.name, fit, render, boatsAt: (t) => traffic(t).filter((b) => t >= b.spawn && t <= b.spawn + b.dur).map((b) => ({ ...b })),   // (for tests)
       get size() { return [W * ds, H * ds]; },
       destroy() { layers = []; },
     };
