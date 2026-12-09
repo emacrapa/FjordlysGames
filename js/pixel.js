@@ -15,7 +15,7 @@
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return [c, c.getContext('2d')]; };
 
   /* ═════════ the logo, set by hand on a pixel grid: one weight (5 px), x-height 20, baseline on row 29 ═════════ */
-  const LW = 124, LH = 39;
+  const LH = 39;
   const run = (set, x, y, a, b) => { for (let c = a; c <= b; c++) set(x + c, y); };
   const stem = (set, x, y0, y1, top = true, bottom = true) => { for (let y = y0; y <= y1; y++) { const cap = (y === y0 && top) || (y === y1 && bottom); run(set, x, y, cap ? 1 : 0, cap ? 3 : 4); } };
   const OUT = [6, 4, 3, 2, 1, 1, 0, 0, 0, 0], INN = [3, 1, 1, 0, 0];
@@ -27,7 +27,7 @@
   };
   const S_ROWS = ['....#######....', '..###########..', '.#############.', '######...#####.', '#####.....###..', '#####..........', '######.........', '########.......', '.###########...', '..############.',
     '....###########', '.......########', '.........######', '..........#####', '..........#####', '.###.....######', '#####...######.', '##############.', '.############..', '...########....'];
-  const GLYPHS = [
+  const BASE_GLYPHS = [
     (set) => { const x = 0; [[5, 9], [3, 10], [2, 10], [2, 10], [2, 9], [2, 7]].forEach(([a, b], i) => run(set, x, i, a, b)); stem(set, 2, 6, 29, false, true); [[1, 10], [0, 11], [0, 11], [0, 11], [1, 10]].forEach(([a, b], i) => run(set, x, 11 + i, a, b)); },
     (set) => { stem(set, 16, 10, 33, true, false); [[14, 20], [13, 20], [13, 20], [13, 19], [14, 17]].forEach(([a, b], i) => run(set, 0, 34 + i, a, b)); },
     (set) => ring(set, 23, 10),
@@ -44,34 +44,64 @@
   ];
   /* the pen: for each letter the paths it is written with (grid coordinates) */
   const circle = (cx, cy, r) => { const p = []; for (let i = 0; i <= 14; i++) { const a = -0.9 - (i / 14) * Math.PI * 2; p.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return p; };
-  const PEN = [
+  const BASE_PEN = [
     [0, [[10, 2], [5, 3], [4, 8], [4, 29]]], [0, [[0, 13], [11, 13]]], [1, [[18, 11], [18, 33], [17, 36], [14, 37]]], [2, circle(32.5, 19.5, 7.5)],
     [3, [[47, 29], [47, 12]]], [3, [[47, 16], [50, 13], [56, 12]]], [4, circle(69.5, 19.5, 7.5)], [4, [[77, 1], [77, 29]]], [5, [[84, 1], [84, 29]]],
     [6, [[91, 11], [91, 22], [95, 27], [100, 27], [104, 23]]], [6, [[104, 11], [104, 33], [102, 36], [98, 37]]],
     [7, [[121, 13], [116, 11], [111, 13], [112, 17], [117, 20], [121, 23], [120, 27], [115, 28], [110, 26]]],
   ];
   const WRITE0 = 0.9, WRITE1 = 3.0;
-  const SAMPLES = (() => {
+  /* a round brush of 5 pixels dragged along a path: the same stroke weight as the stems, so curves keep the weight of everything else */
+  const brushDist = (x, y, segs) => { let best = 1e9; for (const [p, q] of segs) { const dx = q[0] - p[0], dy = q[1] - p[1], l = dx * dx + dy * dy, u = l ? clamp(((x - p[0]) * dx + (y - p[1]) * dy) / l) : 0; best = Math.min(best, Math.hypot(x - p[0] - dx * u, y - p[1] - dy * u)); } return best; };
+  const strokeGlyph = (pts, skip) => (set) => {
+    const segs = pts.slice(1).map((q, i) => [pts[i], q]), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.floor(Math.min(...xs) - 3), x1 = Math.ceil(Math.max(...xs) + 3), y0 = Math.floor(Math.min(...ys) - 3), y1 = Math.ceil(Math.max(...ys) + 3), w = x1 - x0 + 1, h = y1 - y0 + 1, m = new Uint8Array(w * h);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (brushDist(x, y, segs) <= 2.52) m[(y - y0) * w + x - x0] = 1;
+    const on = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? m[y * w + x] : 0);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const n = on(x - 1, y) + on(x + 1, y) + on(x, y - 1) + on(x, y + 1); if (m[y * w + x] && n <= 1) m[y * w + x] = 0; else if (!m[y * w + x] && n >= 3) m[y * w + x] = 1; }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[y * w + x] && !(skip && skip(x + x0, y + y0))) set(x + x0, y + y0);
+  };
+  const arcPts = (cx, cy, r, a0, a1, n = 20) => Array.from({ length: n + 1 }, (_, i) => { const a = ((a0 + (a1 - a0) * i / n) * Math.PI) / 180; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+  const bezPts = (a, b, c, d, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k]); });
+  /* an S drawn as one stroke of constant weight (centre line in a 15×20 box at 109,10) */
+  const S_LINE = [...bezPts([12, 4.5], [11.2, 3], [9.5, 2.5], [7.5, 2.5]), ...bezPts([7.5, 2.5], [4.5, 2.5], [2.7, 4], [2.7, 6.2]), ...bezPts([2.7, 6.2], [2.7, 8.6], [5, 9.3], [7.5, 10]),
+    ...bezPts([7.5, 10], [10, 10.7], [12.3, 11.4], [12.3, 13.8]), ...bezPts([12.3, 13.8], [12.3, 16], [10.2, 17.5], [7.5, 17.5]), ...bezPts([7.5, 17.5], [5, 17.5], [3.2, 16.8], [2.2, 15.2])].map(([x, y]) => [x + 109, y + 10]);
+  /* the foot of the j as an arc of the same stroke: radius R, ending at angle "end" (degrees, 90 = the lowest point) */
+  const hookLine = (h) => { const cy = 36 - h.R; return { cy, pts: [[18, cy], ...arcPts(18 - h.R, cy, h.R, 0, h.end)] }; };
+  /* the lettering for a set of options: fj, rd = pixels taken out of the gap before the j and before the d; sStroke = even-weight S; hook = {R, end} */
+  /* the lettering as shipped: f–j and r–d gaps tightened by 2, a chunky S with a rounded base, a j whose foot is 4 rows thick (the earlier lettering is the git tag logo-perfetto-v1 and makeLogo({})) */
+  const SHIPPED = {
+    fj: 2, rd: 2,
+    sRows: ['...............', '....########...', '..############.', '..#############', '.##############', '.##############', '.######...#####', '.######........', '.#########.....', '.###########...', '..############.', '....###########', '......#########', '.###.....######', '#####....######', '###############', '###############', '.#############.', '..###########..', '....#######....'],
+    jFoot: { y0: 34, rows: [[15, 20], [12, 20], [11, 20], [11, 19], [12, 17]] },
+  };
+  function makeLogo(o = SHIPPED) {
+    const fj = o.fj || 0, rd = o.rd || 0, shift = [0, -fj, -fj, -fj, -fj - rd, -fj - rd, -fj - rd, -fj - rd], LW = 124 - fj - rd;
+    const glyphs = BASE_GLYPHS.slice(), pen = BASE_PEN.filter(([g]) => !((g === 1 && (o.hook || o.jFoot)) || (g === 7 && (o.sStroke || o.sRows))));
+    if (o.hook) { const { cy, pts } = hookLine(o.hook); glyphs[1] = (set) => { stem(set, 16, 10, Math.floor(cy), true, false); strokeGlyph(pts)(set); }; pen.push([1, [[18, 11], ...pts]]); }
+    if (o.jFoot) { const { y0, rows } = o.jFoot; glyphs[1] = (set) => { stem(set, 16, 10, y0 - 1, true, false); rows.forEach(([a, b], i) => run(set, 0, y0 + i, a, b)); }; pen.push([1, [[18, 11], [18, y0 + 2], [17, y0 + rows.length - 1.5], [14, y0 + rows.length - 1.5]]]); }
+    if (o.sRows) { glyphs[7] = (set) => o.sRows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') set(109 + i, 10 + j); }); pen.push([7, S_LINE.filter((_, i) => i % 2 === 0)]); }
+    if (o.sStroke) { glyphs[7] = strokeGlyph(S_LINE); pen.push([7, S_LINE.filter((_, i) => i % 2 === 0)]); }
+    pen.sort((p, q) => p[0] - q[0]);
+    const PEN = pen.map(([g, p]) => [g, p.map(([x, y]) => [x + shift[g], y])]);
     const len = (p) => p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0);
-    const total = PEN.reduce((s, [, p]) => s + len(p), 0), pause = 0.04, avail = WRITE1 - WRITE0 - pause * (PEN.length - 1), out = [];
+    const total = PEN.reduce((s, [, p]) => s + len(p), 0), pause = 0.04, avail = WRITE1 - WRITE0 - pause * (PEN.length - 1), SAMPLES = [];
     let t = WRITE0;
     for (const [g, p] of PEN) {
       const L = len(p), dur = (L / total) * avail; let done = 0;
-      for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d)); for (let k = 0; k <= n; k++) out.push({ g, x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, t: t + ((done + d * k / n) / L) * dur }); done += d; }
+      for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!d) continue; const n = Math.max(1, Math.ceil(d)); for (let k = 0; k <= n; k++) SAMPLES.push({ g, x: a[0] + (b[0] - a[0]) * k / n, y: a[1] + (b[1] - a[1]) * k / n, t: t + ((done + d * k / n) / L) * dur }); done += d; }
       t += dur + pause;
     }
-    return out;
-  })();
-  const GLYPH_END = GLYPHS.map((_, g) => Math.max(...SAMPLES.filter((s) => s.g === g).map((s) => s.t)));
-  /* mask: for every grid cell, the moment the pen reaches it (0 = not part of the name) */
-  const WHEN = (() => {
-    const m = new Float32Array(LW * LH);
-    GLYPHS.forEach((draw, g) => {
-      const mine = SAMPLES.filter((s) => s.g === g);
-      draw((x, y) => { if (x < 0 || y < 0 || x >= LW || y >= LH) return; let best = 1e9, t = WRITE0; for (const s of mine) { const d = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y); if (d < best) { best = d; t = s.t; } } m[y * LW + x] = t; });
+    const GLYPH_END = glyphs.map((_, g) => Math.max(...SAMPLES.filter((q) => q.g === g).map((q) => q.t)));
+    /* mask: for every grid cell, the moment the pen reaches it (0 = not part of the name) */
+    const WHEN = new Float32Array(LW * LH);
+    glyphs.forEach((draw, g) => {
+      const mine = SAMPLES.filter((q) => q.g === g);
+      draw((x0, y) => { const x = x0 + shift[g]; if (x < 0 || y < 0 || x >= LW || y >= LH) return; let best = 1e9, tt = WRITE0; for (const q of mine) { const d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y); if (d < best) { best = d; tt = q.t; } } WHEN[y * LW + x] = tt; });
     });
-    return m;
-  })();
+    return { LW, SAMPLES, GLYPH_END, WHEN, holeX: 28 + shift[2], holeC: 33 + shift[2], sparkX: 14 + shift[1] };
+  }
+  let LOGO = makeLogo(), LW = LOGO.LW, SAMPLES = LOGO.SAMPLES, GLYPH_END = LOGO.GLYPH_END, WHEN = LOGO.WHEN, HOLE_X = LOGO.holeX, HOLE_C = LOGO.holeC, SPARK_X = LOGO.sparkX;
 
   /* the window in the "o" (10×10, inside the ring at 28..37 / 15..24): sky, aurora, a star, two cliffs, water, a drakkar with a red sail — mirrored left/right */
   const WIN = ['..aaaaaa..', '.bbb..bbb.', 'bbbbWWbbbb', 'KcccWWcccK', 'KKgggggggK', 'KKggrrggKK', 'KKKehrhKKK', 'wwhhhhhhww', '.vvvuuvvv.', '..vvvvvv..'];
@@ -122,7 +152,7 @@
   const STAR = ['....#....', '....#....', '...###...', '..#####..', '#########', '..#####..', '...###...', '....#....', '....#....'];
   const STAR2 = ['.........', '....#....', '....#....', '...###...', '.#######.', '...###...', '....#....', '....#....', '.........'];
 
-  const M = 7, TW = LW + M * 2, TH = LH + M * 2;                 // the title canvas: the grid plus room for outline and glow
+  const M = 7; let TW = LW + M * 2, TH = LH + M * 2;                 // the title canvas: the grid plus room for outline and glow
   /* the name's colours: on dark backgrounds (the site), on light ones, and in a single colour */
   const SCHEMES = {
     light: { bands: ['#ffffff', '#eef6ff', '#d3e8ff', '#b9f0e4', '#86efc6'], hi: '#ffffff', shade: '#8fa6de', shade2: '#4fbfa4', outline: '#0a1136', shadow: '#040616', spark: ['#ffffff', '#c9ffe9'], games: ['#eef5ff', '#c4d6f2', '#8fa9d8', '#04071a'], drape: ['#c9ffe0', '#67f0ad', '#2ec48c', '#1a8a78', '#4d4fb0'] },
@@ -164,13 +194,13 @@
     if (!live || T > GLYPH_END[2]) WIN.forEach((row, j) => { for (let i = 0; i < 10; i++) {          // the o's opening: left see-through for the large view beneath
       const ins = INN[Math.min(j, 9 - j)]; if (i < ins || i > 9 - ins) continue;
       let ch = row[i]; if (ch === '.' && j > 1 && j < 8) ch = 'c';
-      if (!opts.tiny) d[(M + 15 + j) * TW + M + 28 + i] = 0;
-      else if (S.mono) { if ('Wrhe'.includes(ch)) put(M + 28 + i, M + 15 + j, u32(S.mono)); } else put(M + 28 + i, M + 15 + j, u32(WINC[ch]));
+      if (!opts.tiny) d[(M + 15 + j) * TW + M + HOLE_X + i] = 0;
+      else if (S.mono) { if ('Wrhe'.includes(ch)) put(M + HOLE_X + i, M + 15 + j, u32(S.mono)); } else put(M + HOLE_X + i, M + 15 + j, u32(WINC[ch]));
     } });
     /* the spark that dots the j */
     if (!live || T > GLYPH_END[1]) {
       const art = Math.floor(t * 2.2) % 4 === 0 ? STAR2 : STAR;
-      art.forEach((row, j) => { for (let i = 0; i < 9; i++) if (row[i] === '#') put(M + 14 + i, M - 1 + j, u32(S.spark[Math.abs(i - 4) + Math.abs(j - 4) < 2 ? 0 : 1])); });
+      art.forEach((row, j) => { for (let i = 0; i < 9; i++) if (row[i] === '#') put(M + SPARK_X + i, M - 1 + j, u32(S.spark[Math.abs(i - 4) + Math.abs(j - 4) < 2 ? 0 : 1])); });
     }
     /* the pen of light */
     if (live && T > WRITE0 && T < WRITE1) {
@@ -180,7 +210,7 @@
   }
 
   /* the small aurora curtain behind the name, rising as the letters are written */
-  const DW = LW + 16, DH = 40;
+  let DW = LW + 16; const DH = 40;
   function paintDrape(img, t, T, scheme = 'light') {
     const d = new Uint32Array(img.data.buffer), live = T < 50, ph = t * 0.5; d.fill(0);
     if (!SCHEMES[scheme].drape) return;
@@ -641,7 +671,7 @@
         const q = Math.max(1, Math.round((10 * ds) / 33)), R = Math.ceil((10 * ds / q - 1) / 2);   // about 25 to 41 dots across, boat and star in the emblem's proportions
         if (!view || view.width !== 2 * R + 1 || viewQ !== q) { view = windowCanvas(R, null); viewQ = q; }
         const size = view.width * q;
-        out.drawImage(view, Math.round((left + 33) * ds - size / 2), Math.round((top + 20) * ds - size / 2), size, size);
+        out.drawImage(view, Math.round((left + HOLE_C) * ds - size / 2), Math.round((top + 20) * ds - size / 2), size, size);
       }
       out.drawImage(titleC, (left - M) * ds, (top - M) * ds, TW * ds, TH * ds);
       const gk = intro == null ? 1 : smooth(3.2, 4.0, T);
@@ -670,8 +700,8 @@
     const put = (src, x, y) => g.drawImage(src, x * K, y * K, src.width * K, src.height * K);
     if (drape) { const [dc, dg] = mk(DW, DH), img = dg.createImageData(DW, DH); paintDrape(img, 0, 99, scheme); dg.putImageData(img, 0, 0); put(dc, ox - 8, oy - 20); }
     const w = windowCanvas(20, SCHEMES[scheme].mono);
-    if (SCHEMES[scheme].mono) g.clearRect((ox + 28) * K + 4, (oy + 15) * K + 4, 32, 32);
-    g.drawImage(w, (ox + 33) * K - 20, (oy + 20) * K - 20);
+    if (SCHEMES[scheme].mono) g.clearRect((ox + HOLE_X) * K + 4, (oy + 15) * K + 4, 32, 32);
+    g.drawImage(w, (ox + HOLE_C) * K - 20, (oy + 20) * K - 20);
     put(titleCanvas(scheme, { halo: drape }), ox - M, oy - M);
     if (games) put(gamesCanvas(scheme), ox + Math.floor((LW - GW) / 2), oy + 45);
     return crop(c, 3 * K);
@@ -698,5 +728,6 @@
     return c;
   }
 
-  window.FjordlysPixel = { create, logo, mark, wordmark, emblem };
+  function setLogo(o) { LOGO = makeLogo(o); LW = LOGO.LW; SAMPLES = LOGO.SAMPLES; GLYPH_END = LOGO.GLYPH_END; WHEN = LOGO.WHEN; HOLE_X = LOGO.holeX; HOLE_C = LOGO.holeC; SPARK_X = LOGO.sparkX; TW = LW + M * 2; TH = LH + M * 2; DW = LW + 16; return LOGO; }
+  window.FjordlysPixel = { create, logo, mark, wordmark, emblem, setLogo };
 })();
