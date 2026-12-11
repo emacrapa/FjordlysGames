@@ -100,8 +100,12 @@
   const CAP = { Geirangerfjord: 1.38, Lysefjord: 2.2, 'Nærøyfjord': 1.6, Sognefjord: 0.84, Hardangerfjord: 0.84, Romsdalsfjord: 1.48, Lyngenfjord: 1.28, Trollfjord: 1.6, Tysfjord: 1.25, 'Hjørundfjord': 1.5, Reinefjord: 1.7, Nordfjord: 1.9, Aurlandsfjord: 1.45, Ofotfjord: 1.3, Altafjord: 0.75 };
   /* the skyline of a fjord, shared by every look: for each of the four layers (far end, two headlands, near wall) the y of the ridge at every column.
      W, H = picture size, yH = waterline, M = extra margin on both sides (for parallax). */
+  const AR_EXP = 0.65;
   function fjordRidges(fjordIx, seed, W, H, yH, M) {
     const F = FJORDS[fjordIx], S = H / 1080, K = [1, 0.5, 0.75, 1], HS = [1, 0.5, 0.75, 1];
+    /* the profiles are drawn for a 16:9 picture. On a narrower one (a phone held upright) the width shrinks but the height does not, so every wall would get
+       much steeper and hit the slope cap (long straight faces). Heights follow the width instead, so the slopes stay close to what they are in 16:9. */
+    const hk = Math.min(1, Math.pow((W / H) / (16 / 9), AR_EXP));
     const prof = pchip([...F.L, [0.5, 0], ...F.R].map((p) => [p[0], p[1]]));
     const N = 512, base = new Float32Array(N + 1); for (let i = 0; i <= N; i++) base[i] = prof(i / N);
     const blur = (r) => { const o = new Float32Array(N + 1); for (let i = 0; i <= N; i++) { let s = 0; for (let j = i - r; j <= i + r; j++) s += base[Math.min(N, Math.max(0, j))]; o[i] = s / (2 * r + 1); } return o; };
@@ -125,7 +129,7 @@
             for (const b of sm[li]) h += b.a * Math.exp(-Math.pow(Math.abs(u - b.c) / b.w, 1.4)) * smooth(0.05, 0.16, e);
           }
           h *= HS[li]; if (h > 0.012) h += (n(u * 41 + li * 3.1) - 0.5) * 0.005 * HS[li] + (n(u * 9 + li * 2.3) - 0.5) * 0.012 * HS[li];
-          h = Math.max(0.002, h);
+          h = Math.max(0.002, h * hk);
         }
         ridge[x] = yH - H * h; if (ridge[x] < minY) minY = ridge[x];
       }
