@@ -327,7 +327,7 @@
   /* ═════════ the scene ═════════ */
   const SKY = ['#04051a', '#060a24', '#09102f', '#0c173a', '#0f2046', '#132b53', '#19395f'].map(u32);
   const RAMPS = [['#0e3342', '#125a52', '#1d936e', '#42d894', '#c4ffdc'], ['#171a48', '#2d2874', '#503daa', '#8668e2', '#d2bfff'], ['#0c283a', '#10414a', '#16665a', '#259c7c', '#74e6b0']].map((r) => r.map(u32));
-  const CURT = [{ y: 0.46, a: 0.11, w1: 5.1, w2: 11.3, L: 0.40, ph: 0, ramp: 0, v: 1 }, { y: 0.28, a: 0.1, w1: 4.2, w2: 9.1, L: 0.30, ph: 2.3, ramp: 1, v: 0.9 }, { y: 0.6, a: 0.08, w1: 6.3, w2: 13.4, L: 0.28, ph: 4.1, ramp: 2, v: 0.8 }];
+  const AN = [31, 57, 83, 101].map((n) => Art.noise1(n));
   const LAYERS = [
     { fill: '#294873', lit: '#335989', dark: '#223d66', rim: '#5681b0', snow: '#a9c6e2', snowD: '#7497c0' },
     { fill: '#1c355e', lit: '#294b7b', dark: '#15294c', rim: '#5d92bf', snow: '#cfe4f7', snowD: '#83a7cd' },
@@ -340,6 +340,7 @@
 
   function create(canvas, { fjord = 0, seed = 11, blend = null, fleet = null } = {}) {
     const ix = ((fjord % Art.FJORDS.length) + Art.FJORDS.length) % Art.FJORDS.length, F = Art.FJORDS[ix];
+    const AO = fleet == null ? 0 : (fleet % 4093) * 0.07;                        // the aurora's place in its noise: random on every visit, fixed for stills and video
     const out = canvas.getContext('2d', { alpha: false });
     let W = 0, H = 0, yH = 0, ds = 1, dpr = 1, skyC, skyX, skyImg, skyRow, stars = [], layers = [], sceneC, sceneX, waterC, waterX, lights = [], fadeC = null, fadeH = 0, falls = [];
     const [titleC, titleX] = mk(TW, TH), titleImg = titleX.createImageData(TW, TH), [drapeC, drapeX] = mk(DW, DH), drapeImg = drapeX.createImageData(DW, DH);
@@ -528,6 +529,45 @@
       }
     }
 
+    /* The aurora: four curtains of light on the sky (320×130, scaled by K), drawn with the colour ramps and Bayer dithering. Nothing in it is a regular wave:
+       the hems come from noise, every ray has its own length and brightness, the curtains break into patches that drift, and below the hem the light fades out
+       (dithered) instead of stopping. AO moves all of the noise to another place, so every visit has its own sky. */
+    function aurora(t, amp, mx, my, d, level, K, lift) {
+      t += AO;
+      const sin = Math.sin, pow = Math.pow, nz = (k, a) => AN[k & 3](a);
+      const boost = (x, y) => { const gx = mx == null ? 0 : Math.exp(-Math.pow((x / W - mx) / 0.18, 2)); return gx ? 1 + 0.55 * gx * Math.exp(-Math.pow((y / yH - my) / 0.28, 2)) : 1; };
+      const put = (x, y, I, ramp, hem) => {
+        let lv = Math.floor(I * 4.3 + (bay(x, y) - 0.5) * 0.9 + 0.35); if (lv > 4) lv = 4; if (hem !== undefined) lv = hem(lv);
+        const i = y * W + x; if (lv > 0 && lv >= level[i]) { level[i] = lv; d[i] = ramp[lv - 1]; }
+      };
+      const rampOf = (x, y, m) => (bay(x + 1, y + 3) < m ? RAMPS[1] : null);
+      const nh = (rx, k, f, ph, sp = 0.04) => (nz(k, rx / 320 * f + ph + t * sp) - 0.5) * 2;
+      /* one curtain: p.hem(rx) the lower edge, p.len the height of its rays, p.soft how far the light trails below the edge, p.gap how often it breaks, p.v its strength */
+      const soft = (p) => {
+        for (let x = 0; x < W; x++) {
+          const rx = (x - W / 2) / K + 160, hemY = lift + p.hem(rx) * K;
+          const lf = 0.3 + 0.95 * nz(p.seed, rx * 0.37 + p.seed * 7 + t * 0.03), Lray = Math.max(2, p.len(rx) * K * lf);
+          const tail = Math.max(2, p.soft * K * (0.4 + 1.2 * nz(p.seed + 1, rx * 0.16 + p.seed * 3 + t * 0.04)));
+          const patch = smooth(p.gap, p.gap + 0.22, nz(p.seed + 2, rx * 0.011 + p.seed * 5 + t * 0.012)), v = p.v(rx) * patch * amp;
+          if (v <= 0.02) continue;
+          const ray = clamp(0.5 + 0.32 * sin(rx * 0.62 + 2.4 * sin(rx * 0.06 + t * 0.35 + p.seed) + t * 0.6) + 0.3 * (nz(p.seed + 3, rx * 0.29 + t * 0.15 + p.seed) - 0.5) * 2 + 0.12 * sin(rx * 1.1 + 3 * sin(rx * 0.03 + p.seed)));
+          const top = Math.max(0, Math.floor(hemY - Lray)), bottom = Math.min(yH - 1, Math.ceil(hemY + tail));
+          for (let y = top; y <= bottom; y++) {
+            let I;
+            if (y <= hemY) { const q = 1 - (hemY - y) / Lray; if (q <= 0) continue; I = pow(q, 1.15) * (0.3 + 0.9 * ray); }
+            else { const sdn = (y - hemY) / tail; I = (1 - sdn) * (1 - sdn) * (0.5 + 0.35 * ray); }
+            I *= v * boost(x, y);
+            const q2 = y <= hemY ? 1 - (hemY - y) / Lray : 1, r = p.violet ? rampOf(x, y, smooth(0.4, 0.95, 1 - q2) * 0.9) || p.ramp : p.ramp;
+            put(x, y, I, r, Math.abs(y - hemY) < 1.2 && amp > 0.7 && ray > 0.82 && nz(p.seed + 3, rx * 0.5 + t * 0.2) > 0.55 ? (lv) => Math.max(lv, 5) : undefined);
+          }
+        }
+      };
+      const spot = (rx) => 1 + 0.55 * Math.exp(-Math.pow((rx - (160 + 130 * sin(t * 0.09))) / 50, 2));      // a brighter stretch that travels slowly along the arcs
+      soft({ seed: 8, ramp: RAMPS[2], violet: false, gap: 0.0, soft: 26, hem: (rx) => 60 + 20 * nh(rx, 1, 1.5, 1), len: () => 62, v: () => 0.45 });                                // the faint glow behind
+      soft({ seed: 9, ramp: RAMPS[0], violet: true, gap: 0.14, soft: 15, hem: (rx) => 76 + 18 * nh(rx, 0, 1.9, 6) + 6 * nh(rx, 3, 6, 2), len: () => 50, v: spot });             // the big arc
+      soft({ seed: 10, ramp: RAMPS[0], violet: true, gap: 0.26, soft: 12, hem: (rx) => 44 + 16 * nh(rx, 3, 1.6, 4) + 5 * nh(rx, 2, 6, 8), len: () => 34, v: (rx) => 0.75 * spot(rx) }); // the higher, smaller one
+      soft({ seed: 11, ramp: RAMPS[2], violet: false, gap: 0.4, soft: 9, hem: (rx) => 96 + 9 * nh(rx, 2, 2.8, 5, 0.05), len: () => 22, v: () => 0.5 });                              // a few low wisps near the mountains
+    }
     const STARS = [u32('#5f7fb6'), u32('#c8dcff'), u32('#ffffff')];
     function sky(t, amp, mx, my) {
       const d = new Uint32Array(skyImg.data.buffer); d.set(skyRow);
@@ -539,25 +579,7 @@
       /* The aurora has one shape, drawn for a 320×130 sky and scaled by the same factor both ways: a wider screen shows more of it, a narrower one less,
          nothing is ever stretched. On tall screens it grows a little (up to 1.7×) and sits a bit lower in the sky. */
       const K = Math.min(1.7, yH / 130), lift = Math.max(0, yH - 130 * K) * 0.3;
-      for (const c of CURT) {
-        const ramp = RAMPS[c.ramp];
-        for (let x = 0; x < W; x++) {
-          const rx = (x - W / 2) / K + 160, u = rx / 320, yb = lift + (c.y + c.a * (0.6 * Math.sin(u * c.w1 + t * 0.21 + c.ph) + 0.4 * Math.sin(u * c.w2 - t * 0.33 + c.ph * 2))) * 130 * K;
-          const hh = c.L * 130 * K * (0.8 + 0.3 * Math.sin(u * 7 + t * 0.25 + c.ph));
-          const ray = clamp(0.5 + 0.27 * Math.sin(rx * 0.47 + 2.4 * Math.sin(rx * 0.055 + t * 0.4 + c.ph) + t * 0.7) + 0.2 * Math.sin(rx * 0.131 - t * 0.5 + c.ph * 3) + 0.13 * Math.sin(rx * 1.07 + 3 * Math.sin(rx * 0.031 + c.ph)));
-          const gx = mx == null ? 0 : Math.exp(-Math.pow((x / W - mx) / 0.18, 2));                // the pointer is in screen terms
-          const top = Math.max(0, Math.floor(yb - hh)), bottom = Math.min(yH - 1, Math.floor(yb));
-          for (let y = top; y <= bottom; y++) {
-            const q = 1 - (yb - y) / hh; if (q <= 0) continue;
-            const boost = gx ? 1 + 0.55 * gx * Math.exp(-Math.pow((y / yH - my) / 0.28, 2)) : 1;
-            let I = Math.pow(q, 1.5) * (0.5 + 0.5 * ray) * c.v * amp * boost;
-            let lv = Math.floor(I * 4.3 + (bay(x, y) - 0.5) * 0.9 + 0.35); if (lv > 4) lv = 4;
-            if (bottom - y < 1 && amp > 0.7) lv = ray > 0.78 ? 5 : ray > 0.3 ? Math.min(4, lv + 1) : lv;
-            const i = y * W + x;
-            if (lv > 0 && lv >= level[i]) { level[i] = lv; d[i] = ramp[lv - 1]; }
-          }
-        }
-      }
+      aurora(t, amp, mx, my, d, level, K, lift);
       skyX.putImageData(skyImg, 0, 0);
     }
 
