@@ -4,9 +4,9 @@ export const CONFIG = {
   newsletterEndpoint: '',                  // URL of your newsletter provider's form (POST, fields "email" and "consent"). Empty → opens an email instead.
   newsletterProvider: '',                  // name shown in the privacy policy, e.g. 'Buttondown', 'MailerLite', 'Brevo' (use one that is GDPR compliant)
   goatcounter: 'fjordlysgames',            // GoatCounter code, e.g. 'fjordlys' → https://fjordlys.goatcounter.com (cookie-free analytics). Empty → no analytics.
-  steamUrl: '',                            // the Steam STORE page of your game: when set, the "Wishlist on Steam" button appears (the Steam link in the list is your community profile)
+  steamUrl: '',                            // the Steam STORE page of your game: when set, the "Wishlist on Steam" button appears (the Steam link in the list is your community group)
   social: [                                // empty url → shown greyed out as 'soon'
-    { name: 'Steam',     url: 'https://steamcommunity.com/id/fjordlysgames' },
+    { name: 'Steam',     url: 'https://steamcommunity.com/groups/FjordlysGames' },
     { name: 'Instagram', url: '' },
     { name: 'YouTube',   url: '' },
     { name: 'Discord',   url: '' },
