@@ -71,9 +71,36 @@ async function video() {
   }
 }
 
+/* the studio page on Steam (Creator Home): ?steam=1. Pictures of the scene without the name, darkened with a veil so text and capsules stay readable on top. */
+/* veil(c, k, f): a layer of night colour over c, one block of k pixels at a time; f(x, y) with x and y in 0..1 across and down says how much of it (0..1) */
+function veil(c, k, f, col = '#070b20') {
+  const g = c.getContext('2d'); g.fillStyle = col;
+  for (let y = 0; y < c.height / k; y++) for (let x = 0; x < c.width / k; x++) { g.globalAlpha = f(x / (c.width / k), y / (c.height / k)); g.fillRect(x * k, y * k, k, k); }
+  g.globalAlpha = 1; return c;
+}
+function crop(c, y0, h) { const [o, g] = make(c.width, h); g.drawImage(c, 0, -y0); return o; }
+function bare(w, h, ds, t = 20, fjord = 9, boats = false) { const c = document.createElement('canvas'), p = FjordlysPixel.create(c, { fjord }); p.fit(w, h, 1, 1, ds); p.render(t, { boats, name: false }); const [o, g] = make(w, h); g.drawImage(c, 0, 0); return o; }
+async function steam() {
+  const P = FjordlysPixel, ss = (l, c) => { const i = new Image(); i.src = c.toDataURL(); i.title = l; i.style.maxWidth = '720px'; view.append(i); };
+  const out = async (name, c) => { await send('home__' + name + '.png', await png(c)); ss(name, c); };
+  const emblem = P.emblem('light');
+  await out('logo-184', fitted(emblem, 184, 184, '#070b20', 4));
+  await out('logo-512', fitted(emblem, 512, 512, '#070b20', 24));
+  /* header: 1500 × 220, a strip of the sky with the aurora and a hint of mountains; calmer on the left, where the name goes */
+  const HY = +(new URLSearchParams(location.search).get('y') || 60);
+  const strip = crop(bare(1500, 900, 4), HY * 4, 220);
+  await out('header-1500x220', veil(strip, 4, (x, y) => Math.min(0.9, 0.34 + 0.45 * Math.exp(-Math.pow((x - 0.36) / 0.2, 2)) + 0.3 * Math.pow(y, 4))));
+  /* page background: the whole fjord, no name, no boats, quieter in the middle where the page content sits */
+  await out('background-1920x1080', veil(bare(1920, 1080, 6), 6, (x, y) => Math.min(0.92, 0.22 + 0.5 * Math.exp(-Math.pow((x - 0.5) / 0.2, 2)) + 0.35 * Math.pow(y, 3))));
+  /* a band to put behind a section: only the aurora, very dark */
+  await out('section-1920x400', veil(crop(bare(1920, 1500, 6), 6 * 52, 400), 6, (x, y) => 0.55 + 0.35 * Math.abs(y - 0.5) * 2));
+  /* a banner for the top of the page: the full picture with the name, as on the website */
+  await out('banner-1170x400', scene(1170, 400, 3));
+}
+
 window.kitDone = false; window.kitError = null;
 (async () => {
-  try { await (new URLSearchParams(location.search).has('video') ? video() : stills()); window.kitDone = true; log.textContent = 'done'; }
+  try { await (new URLSearchParams(location.search).has('video') ? video() : new URLSearchParams(location.search).has('steam') ? steam() : stills()); window.kitDone = true; log.textContent = 'done'; }
   catch (e) { window.kitError = String(e); log.textContent = 'error: ' + e; }
 })();
 </script></html>

@@ -676,28 +676,29 @@
       if (fadeC) out.drawImage(fadeC, 0, (H - fadeH) * ds, W * ds, fadeH * ds);
 
       const left = Math.floor((W - LW) / 2), top = yH - 31;                       // the baseline of the name rests on the waterline
-      paintDrape(drapeImg, t, T); drapeX.putImageData(drapeImg, 0, 0);
+      const nm = o.name !== false;                                                // false: the scene without the name (backgrounds for other pages)
+      if (nm) { paintDrape(drapeImg, t, T); drapeX.putImageData(drapeImg, 0, 0); }
       const shine = intro == null ? ((t * 0.12) % 4 < 1 ? (t * 0.12) % 4 : -1) : (T > 4.4 && T < 5.4 ? T - 4.4 : -1);
       const key = live || (shine > 0 && shine < 1) ? '' : 'still' + (Math.floor(t * 2.2) % 4 === 0);
       if (!key || key !== titleKey) { titleKey = key; titleImg.data.fill(0); paintTitle(titleImg, t, T, { glow: true, shine }); titleX.putImageData(titleImg, 0, 0); }
       const dx = (left - 8) * ds, dy = (top - 20) * ds;
-      out.drawImage(drapeC, dx, dy, DW * ds, DH * ds);
+      if (nm) out.drawImage(drapeC, dx, dy, DW * ds, DH * ds);
       const refl = intro == null ? 1 : smooth(1.8, 3.4, T);
-      for (let row = 0; row < 12 && refl > 0; row++) {                            // the name in the water
+      for (let row = 0; row < 12 && refl > 0 && nm; row++) {                            // the name in the water
         const src = M + 29 - row, off = Math.round(Math.sin(row * 1.1 + t * 2.4) * (0.4 + row / 12));
         out.globalAlpha = 0.26 * (1 - row / 12) * refl; out.drawImage(titleC, 0, src, TW, 1, (left - M + off) * ds, (yH + 9 + row) * ds, TW * ds, ds);
       }
       out.globalAlpha = 1;
       if (o.boats) boats(t, devOff[3]);                                 // order on the water: the name's reflection, then the boats, then the name and GAMES on top
-      if (!live || T > GLYPH_END[2]) {                      // inside the o: the emblem at its own resolution (a whole number of screen pixels per dot)
+      if (nm && (!live || T > GLYPH_END[2])) {                      // inside the o: the emblem at its own resolution (a whole number of screen pixels per dot)
         const q = Math.max(1, Math.round((10 * ds) / 33)), R = Math.ceil((10 * ds / q - 1) / 2);   // about 25 to 41 dots across, boat and star in the emblem's proportions
         if (!view || view.width !== 2 * R + 1 || viewQ !== q) { view = windowCanvas(R, null); viewQ = q; }
         const size = view.width * q;
         out.drawImage(view, Math.round((left + HOLE_C) * ds - size / 2), Math.round((top + 20) * ds - size / 2), size, size);
       }
-      out.drawImage(titleC, (left - M) * ds, (top - M) * ds, TW * ds, TH * ds);
+      if (nm) out.drawImage(titleC, (left - M) * ds, (top - M) * ds, TW * ds, TH * ds);
       const gk = intro == null ? 1 : smooth(3.2, 4.0, T);
-      if (gk > 0 && o.games !== false) { const shown = Math.round(GW * gk); out.drawImage(gamesC, 0, 0, shown, GH, Math.floor((W - GW) / 2) * ds, (yH + 20) * ds, shown * ds, GH * ds); }
+      if (gk > 0 && nm && o.games !== false) { const shown = Math.round(GW * gk); out.drawImage(gamesC, 0, 0, shown, GH, Math.floor((W - GW) / 2) * ds, (yH + 20) * ds, shown * ds, GH * ds); }
     }
 
     return {
