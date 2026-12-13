@@ -536,8 +536,8 @@
       t += AO;
       const sin = Math.sin, pow = Math.pow, nz = (k, a) => AN[k & 3](a);
       const boost = (x, y) => { const gx = mx == null ? 0 : Math.exp(-Math.pow((x / W - mx) / 0.18, 2)); return gx ? 1 + 0.55 * gx * Math.exp(-Math.pow((y / yH - my) / 0.28, 2)) : 1; };
-      const put = (x, y, I, ramp, hem) => {
-        let lv = Math.floor(I * 4.3 + (bay(x, y) - 0.5) * 0.9 + 0.35); if (lv > 4) lv = 4; if (hem !== undefined) lv = hem(lv);
+      const put = (x, y, I, ramp) => {
+        let lv = Math.floor(I * 4.3 + (bay(x, y) - 0.5) * 0.9 + 0.35); if (lv > 4) lv = 4;
         const i = y * W + x; if (lv > 0 && lv >= level[i]) { level[i] = lv; d[i] = ramp[lv - 1]; }
       };
       const rampOf = (x, y, m) => (bay(x + 1, y + 3) < m ? RAMPS[1] : null);
@@ -558,7 +558,7 @@
             else { const sdn = (y - hemY) / tail; I = (1 - sdn) * (1 - sdn) * (0.5 + 0.35 * ray); }
             I *= v * boost(x, y);
             const q2 = y <= hemY ? 1 - (hemY - y) / Lray : 1, r = p.violet ? rampOf(x, y, smooth(0.4, 0.95, 1 - q2) * 0.9) || p.ramp : p.ramp;
-            put(x, y, I, r, Math.abs(y - hemY) < 1.2 && amp > 0.7 && ray > 0.82 && nz(p.seed + 3, rx * 0.5 + t * 0.2) > 0.55 ? (lv) => Math.max(lv, 5) : undefined);
+            put(x, y, I, r);
           }
         }
       };
